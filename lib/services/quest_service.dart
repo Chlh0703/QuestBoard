@@ -11,6 +11,7 @@ import 'package:quest_board/services/repeated_quest_service.dart';
 
 import '../repositories/quest_repository.dart';
 import '../models/quest_model.dart';
+import '../models/tutorial_quest.dart';
 
 class QuestService extends ChangeNotifier {
   final QuestOverlayNotifier _overlayNotifier;
@@ -62,6 +63,10 @@ class QuestService extends ChangeNotifier {
 
   Future<void> initialize() async {
     await loadQuests();
+    if (_playerService.statistics.completedQuestsByType.isEmpty) {
+      _quests.add(createTutorialQuest());
+      await _questRepository.saveAllQuests(_quests);
+    }
     await _notificationScheduler.setEnabled(_notificationsEnabled, _quests);
     await _updateRepeatedQuests();
     _repeatTimer = Timer.periodic(const Duration(minutes: 1), (_) async {

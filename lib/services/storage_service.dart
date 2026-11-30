@@ -83,7 +83,6 @@ class StorageService {
   }
 
   Future<void> saveStatistics(PlayerStatistics statistics) async {
-    await _statisticsBox.clear();
     await _statisticsBox.put('player_statistics', statistics);
   }
 
