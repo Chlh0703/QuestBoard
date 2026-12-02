@@ -218,7 +218,7 @@ class _OverlayResizeBorder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final windows = defaultTargetPlatform == TargetPlatform.windows;
-    const thickness = 15.0;
+    const thickness = 10.0;
 
     Widget handle(ResizeEdge edge, {double? left, double? top, double? right, double? bottom}) {
       final cursor = switch (edge) {
