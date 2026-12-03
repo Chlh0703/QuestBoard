@@ -32,14 +32,17 @@ class PlayerModel extends HiveObject {
     maxHealth += amount;
   }
 
-  void addHp(int amount){
+  bool addHp(int amount){
     currentHealth += amount;
     if (currentHealth > maxHealth) currentHealth = maxHealth;
-    if (currentHealth < 0){
-      maxHealth = 1 + (level ~/ 5);
+    if (currentHealth <= 0){
+      level = 1;
+      experience = 0;
+      maxHealth = 1;
       currentHealth = maxHealth;
+      return true;
     }
-    return;
+    return false;
   }
 
   void addExperience(int amount){

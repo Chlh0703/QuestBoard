@@ -40,10 +40,11 @@ class PlayerService extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> takeDamage(int amount) async {
-    _player?.addHp(-amount);
+  Future<bool> takeDamage(int amount) async {
+    final defeated = player.addHp(-amount);
     await _storage.savePlayer(player);
     notifyListeners();
+    return defeated;
   }
 
 }

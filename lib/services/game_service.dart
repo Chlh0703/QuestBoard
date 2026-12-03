@@ -68,6 +68,14 @@ class GameService extends ChangeNotifier {
     await _storage.saveGame(_game);
   }
 
+  Future<void> resetProgress() async {
+    _ensureInitialized();
+    _game.levelNumber = 1;
+    _game.brush = _createRandomBrush();
+    _optimalClicks = -1;
+    await restartLevel();
+  }
+
   Future<void> restartLevel() async {
     _ensureInitialized();
     _game.clicksUsed = 0;

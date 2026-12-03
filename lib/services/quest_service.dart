@@ -63,7 +63,8 @@ class QuestService extends ChangeNotifier {
 
   Future<void> initialize() async {
     await loadQuests();
-    if (_playerService.statistics.completedQuestsByType.isEmpty) {
+    int totalQuests = _playerService.statistics.completedQuestsByType.fold(0, (sum, value) => sum + value);
+    if (totalQuests == 0) {
       _quests.add(createTutorialQuest());
       await _questRepository.saveAllQuests(_quests);
     }
@@ -108,7 +109,9 @@ class QuestService extends ChangeNotifier {
 
       if (intervalsPassed == 0) continue;
 
-      _playerService.takeDamage(intervalsPassed);
+      if (await _playerService.takeDamage(intervalsPassed)) {
+        await _gameService.resetProgress();
+      }
 
       RepeatedQuestService.updateRepeatDates(quest, intervalsPassed);
       await _saveAndSync();
