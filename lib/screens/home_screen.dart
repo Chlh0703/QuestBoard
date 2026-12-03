@@ -64,6 +64,31 @@ class HomeScreen extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
+
+                          IconButton(
+                            tooltip: 'Lights On game',
+                            icon: const Icon(Icons.extension_outlined),
+                            onPressed: () async {
+                              final shouldStart =
+                              await showGameMainMenuDialog(context);
+                              if (shouldStart != true || !context.mounted) {
+                                return;
+                              }
+                              await showGameDialog(
+                                context,
+                                gameService: gameService,
+                              );
+                            },
+                            iconSize: 28,
+                            style: IconButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: Colors.grey.shade700,
+                              fixedSize: const Size(56, 56),
+                            ),
+                          ),
+
+                          const SizedBox(width: 14),
+
                           // Statistics
                           IconButton(
                             tooltip: 'Statistics',
@@ -92,22 +117,6 @@ class HomeScreen extends StatelessWidget {
                             style: IconButton.styleFrom(
                               backgroundColor: Colors.white,
                               foregroundColor: Colors.amber.shade800,
-                              fixedSize: const Size(56, 56),
-                            ),
-                          ),
-
-                          const SizedBox(width: 14),
-
-                          IconButton(
-                            tooltip: 'Settings',
-                            onPressed: () {
-                              showConfigurationDialog(context);
-                            },
-                            icon: const Icon(Icons.settings),
-                            iconSize: 28,
-                            style: IconButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: Colors.grey.shade700,
                               fixedSize: const Size(56, 56),
                             ),
                           ),
@@ -140,29 +149,21 @@ class HomeScreen extends StatelessWidget {
                           const SizedBox(width: 12),
 
                           IconButton(
-                            tooltip: 'Lights On game',
-                            icon: const Icon(Icons.extension_outlined),
-                            onPressed: () async {
-                              final shouldStart =
-                                  await showGameMainMenuDialog(context);
-                              if (shouldStart != true || !context.mounted) {
-                                return;
-                              }
-                              await showGameDialog(
-                                context,
-                                gameService: gameService,
-                              );
+                            tooltip: 'Archived quests',
+                            icon: const Icon(Icons.archive_outlined),
+                            onPressed: () {
+                              showArchivedQuestsDialog(context, questController: questController);
                             },
                           ),
 
                           const SizedBox(width: 4),
 
                           IconButton(
-                            tooltip: 'Archived quests',
-                            icon: const Icon(Icons.archive_outlined),
+                            tooltip: 'Settings',
                             onPressed: () {
-                              showArchivedQuestsDialog(context, questController: questController);
+                              showConfigurationDialog(context);
                             },
+                            icon: const Icon(Icons.settings),
                           ),
                         ],
                       ),
