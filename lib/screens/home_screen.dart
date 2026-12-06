@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/quest_board_palette.dart';
 import 'package:quest_board/services/player_service.dart';
 
 import '../controllers/quest_controller.dart';
@@ -34,7 +35,7 @@ class HomeScreen extends StatelessWidget {
       animation: questController.listenable,
       builder: (context, child) {
         return Scaffold(
-          backgroundColor: Colors.amberAccent,
+          backgroundColor: BoardAppearance.maybeOf(context)?.board ?? QuestBoardPalette.brown.board,
 
           floatingActionButton: FloatingActionButton(
             onPressed: () {

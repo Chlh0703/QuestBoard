@@ -11,6 +11,7 @@ import 'package:quest_board/services/quest_notification_scheduler.dart';
 import 'package:quest_board/services/storage_service.dart';
 import 'package:quest_board/services/game_service.dart';
 
+import 'services/palette_service.dart';
 import 'services/quest_service.dart';
 import 'services/configuration_service.dart';
 import 'controllers/overlay_controller.dart';
@@ -48,6 +49,7 @@ Future<void> runMainWindow() async {
   final configurationService = ConfigurationService(storageService);
   final configuration = await configurationService.loadConfiguration();
 
+  PaletteService.initialize(configuration.paletteId);
   HotkeyService.modifierKey = HotkeyService.modifierFromName(configuration.hotkeyModifier);
   HotkeyService.mainKey = HotkeyService.keyFromDebugName(configuration.hotkeyMainKey);
   QuestService.initializeNotificationsEnabled(configuration.notificationsEnabled,);

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../theme/quest_board_palette.dart';
 import 'package:quest_board/services/datetime_service.dart';
 import 'package:quest_board/widgets/task_list.dart';
 
@@ -25,6 +26,29 @@ class QuestCard extends StatefulWidget {
     required this.onTogglePause,
     required this.onTaskTap,
   });
+
+  QuestCard.preview({Key? key})
+      : this(
+          key: key,
+          quest: _sample,
+          onEdit: _noop,
+          onDelete: _noop,
+          onArchive: _noop,
+          onTogglePause: _noop,
+          onTaskTap: (_) {},
+        );
+
+  static final _sample = QuestModel(
+    title: 'Prepare for the expedition',
+    experienceReward: 50,
+    paused: false,
+    tasks: [
+      TaskModel(title: 'Pack supplies', completed: true),
+      TaskModel(title: 'Choose a route'),
+    ],
+  );
+
+  static void _noop() {}
 
   @override
   State<QuestCard> createState() => _QuestCardState();
@@ -56,6 +80,7 @@ class _QuestCardState extends State<QuestCard> {
   
   @override
   Widget build(BuildContext context) {
+    final palette = BoardAppearance.maybeOf(context) ?? QuestBoardPalette.brown;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
 
@@ -63,7 +88,7 @@ class _QuestCardState extends State<QuestCard> {
         padding: const EdgeInsets.all(14),
 
         decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.15),
+          color: palette.card,
           borderRadius: BorderRadius.circular(10),
         ),
 
@@ -82,8 +107,8 @@ class _QuestCardState extends State<QuestCard> {
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
                 color: widget.quest.completed
-                    ? Colors.green
-                    : Colors.white,
+                    ? palette.completed
+                    : palette.text,
                 decoration: widget.quest.completed
                     ? TextDecoration.lineThrough
                     : TextDecoration.none,
@@ -103,8 +128,8 @@ class _QuestCardState extends State<QuestCard> {
                         : Icons.pause,
                   ),
                   color: widget.quest.paused
-                      ? Colors.green
-                      : Colors.orange,
+                      ? palette.completed
+                      : palette.pause,
                   tooltip: widget.quest.paused
                       ? 'Resume'
                       : 'Pause',
@@ -137,8 +162,8 @@ class _QuestCardState extends State<QuestCard> {
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: widget.quest.completed
-                      ? Colors.green
-                      : Colors.white,
+                      ? palette.completed
+                      : palette.text,
                 ),
               ),
 
@@ -176,8 +201,8 @@ class _QuestCardState extends State<QuestCard> {
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                     color: widget.quest.completed
-                        ? Colors.green
-                        : Colors.white,
+                        ? palette.completed
+                        : palette.text,
                     decoration: widget.quest.completed
                         ? TextDecoration.lineThrough
                         : TextDecoration.none,

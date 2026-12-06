@@ -16,7 +16,11 @@ class ConfigurationModel extends HiveObject {
   @HiveField(3)
   bool notificationsEnabled;
 
+  @HiveField(4)
+  String paletteId;
+
   ConfigurationModel({
+    this.paletteId = 'amber',
     this.hotkeyModifier = 'control',
     this.hotkeyMainKey = 'Key S',
     this.alwaysOnTop = true,

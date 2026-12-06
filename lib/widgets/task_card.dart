@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/quest_board_palette.dart';
 import 'package:quest_board/services/datetime_service.dart';
 
 import '../models/task_model.dart';
@@ -22,6 +23,7 @@ class _TaskCardState extends State<TaskCard> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = BoardAppearance.maybeOf(context);
     return MouseRegion(
       onEnter: (_) {
         setState(() {
@@ -57,8 +59,8 @@ class _TaskCardState extends State<TaskCard> {
                         ? Icons.check_box
                         : Icons.check_box_outline_blank,
                     color: widget.task.completed
-                        ? Colors.green
-                        : Colors.white,
+                        ? (palette?.completed ?? Colors.green)
+                        : (palette?.text ?? Colors.white),
                   ),
 
                   const SizedBox(width: 8),
@@ -68,8 +70,8 @@ class _TaskCardState extends State<TaskCard> {
                       widget.task.title,
                       style: TextStyle(
                         color: widget.task.completed
-                            ? Colors.white54
-                            : Colors.white,
+                            ? (palette?.text ?? Colors.white54)
+                            : (palette?.text ?? Colors.white),
                         decoration: widget.task.completed
                             ? TextDecoration.lineThrough
                             : TextDecoration.none,
@@ -83,8 +85,8 @@ class _TaskCardState extends State<TaskCard> {
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
                         color: widget.task.completed
-                            ? Colors.green
-                            : Colors.white,
+                            ? (palette?.completed ?? Colors.green)
+                            : (palette?.text ?? Colors.white),
                       ),
                     ),
 
@@ -97,8 +99,8 @@ class _TaskCardState extends State<TaskCard> {
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
                         color: widget.task.completed
-                            ? Colors.green
-                            : Colors.white,
+                            ? (palette?.completed ?? Colors.green)
+                            : (palette?.text ?? Colors.white),
                       ),
                     ),
 
@@ -108,9 +110,9 @@ class _TaskCardState extends State<TaskCard> {
               const SizedBox(height: 6),
               if (widget.task.description != null)
                 Text(widget.task.description!,
-                  style: const TextStyle(
+                  style: TextStyle(
                   fontSize: 12,
-                  color: Colors.grey,
+                  color: palette?.text ?? Colors.grey,
                 ),
                 ),
             ]

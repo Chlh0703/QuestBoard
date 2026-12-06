@@ -20,6 +20,7 @@ class ConfigurationModelAdapter extends TypeAdapter<ConfigurationModel> {
       hotkeyModifier: fields[0] as String,
       hotkeyMainKey: fields[1] as String,
       alwaysOnTop: fields[2] as bool,
+      paletteId: fields[4] as String? ?? 'amber',
       notificationsEnabled: fields[3] as bool,
     );
   }
@@ -27,7 +28,7 @@ class ConfigurationModelAdapter extends TypeAdapter<ConfigurationModel> {
   @override
   void write(BinaryWriter writer, ConfigurationModel obj) {
     writer
-      ..writeByte(4)
+      ..writeByte(5)
       ..writeByte(0)
       ..write(obj.hotkeyModifier)
       ..writeByte(1)
@@ -35,7 +36,9 @@ class ConfigurationModelAdapter extends TypeAdapter<ConfigurationModel> {
       ..writeByte(2)
       ..write(obj.alwaysOnTop)
       ..writeByte(3)
-      ..write(obj.notificationsEnabled);
+      ..write(obj.notificationsEnabled)
+      ..writeByte(4)
+      ..write(obj.paletteId);
   }
 
   @override

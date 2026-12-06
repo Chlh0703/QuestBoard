@@ -4,8 +4,9 @@ import 'package:quest_board/controllers/overlay_controller.dart';
 import 'package:quest_board/services/quest_service.dart';
 import 'package:quest_board/models/configuration_model.dart';
 
+import '../theme/quest_board_palette.dart';
+import 'palette_service.dart';
 import 'hotkey_service.dart';
-import 'overlay_service.dart';
 import 'storage_service.dart';
 
 class ConfigurationService {
@@ -21,6 +22,11 @@ class ConfigurationService {
     final configuration = await loadConfiguration();
     update(configuration);
     await _storage.saveConfiguration(configuration);
+  }
+
+  Future<void> setPalette(QuestBoardPalette palette) async {
+    await _updateConfiguration((configuration) => configuration.paletteId = palette.name);
+    PaletteService.applyPalette(palette);
   }
 
   Future<void> updateHotkey({

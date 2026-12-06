@@ -42,6 +42,13 @@ enum QuestBoardPalette {
   final Color completed;
   final Color pause;
 
+  ThemeData get theme => ThemeData(
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: board,
+      brightness: ThemeData.estimateBrightnessForColor(card),
+    ),
+  );
+
   static QuestBoardPalette fromId(String id) =>
       values.firstWhere((palette) => palette.name == id, orElse: () => brown);
 }

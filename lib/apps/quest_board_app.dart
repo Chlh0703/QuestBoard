@@ -3,6 +3,8 @@ import 'package:quest_board/controllers/quest_controller.dart';
 import 'package:quest_board/services/player_service.dart';
 import 'package:quest_board/services/game_service.dart';
 
+import '../services/palette_service.dart';
+import '../theme/quest_board_palette.dart';
 import '../screens/home_screen.dart';
 import '../services/player_achievements.dart';
 
@@ -22,14 +24,23 @@ class QuestBoardApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: HomeScreen(
-        questController: questController,
-        playerService: playerService,
-        playerAchievements: playerAchievements,
-        gameService: gameService,
-      ),
+    return ValueListenableBuilder<QuestBoardPalette>(
+      valueListenable: PaletteService.changes,
+      builder: (context, palette, child) {
+        return BoardAppearance(
+          palette: palette,
+          child: MaterialApp(
+            theme: palette.theme,
+            debugShowCheckedModeBanner: false,
+            home: HomeScreen(
+              questController: questController,
+              playerService: playerService,
+              playerAchievements: playerAchievements,
+              gameService: gameService,
+            ),
+          ),
+        );
+      },
     );
   }
 }
