@@ -75,28 +75,25 @@ class _QuestCardState extends State<QuestCard> {
             // QUEST HEADER
             // =====================
 
+            // Quest title
+            Text(
+              widget.quest.title,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: widget.quest.completed
+                    ? Colors.green
+                    : Colors.white,
+                decoration: widget.quest.completed
+                    ? TextDecoration.lineThrough
+                    : TextDecoration.none,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+
             Row(
               children: [
-
-                // Quest title
-                Expanded(
-                  child: Text(
-                    widget.quest.title,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: widget.quest.completed
-                          ? Colors.green
-                          : Colors.white,
-                      decoration: widget.quest.completed
-                          ? TextDecoration.lineThrough
-                          : TextDecoration.none,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-
                 // Play / Pause
                 IconButton(
                   onPressed: widget.onTogglePause,
@@ -120,11 +117,12 @@ class _QuestCardState extends State<QuestCard> {
                 ),
 
                 // Archive Quest
-                IconButton(
-                  tooltip: 'Archive Quest',
-                  icon: const Icon(Icons.archive_outlined),
-                  onPressed: widget.onArchive,
-                ),
+                if(!widget.quest.completed)
+                  IconButton(
+                    tooltip: 'Archive Quest',
+                    icon: const Icon(Icons.archive_outlined),
+                    onPressed: widget.onArchive,
+                  ),
               ],
             ),
 
