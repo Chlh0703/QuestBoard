@@ -115,34 +115,38 @@ class _QuestCardState extends State<QuestCard> {
             Row(
               children: [
                 // Play / Pause
-                IconButton(
-                  onPressed: widget.onTogglePause,
-                  icon: Icon(
-                    widget.quest.paused
-                        ? Icons.play_arrow
-                        : Icons.pause,
+                shad.Tooltip(
+                  tooltip: shad.TooltipContainer(
+                    child: Text(widget.quest.paused ? 'Resume' : 'Pause'),
+                  ).call,
+                  child: shad.IconButton.ghost(
+                    onPressed: widget.onTogglePause,
+                    icon: Icon(
+                      widget.quest.paused ? Icons.play_arrow : Icons.pause,
+                      color: widget.quest.paused ? palette.completed : palette.pause,
+                    ),
                   ),
-                  color: widget.quest.paused
-                      ? palette.completed
-                      : palette.pause,
-                  tooltip: widget.quest.paused
-                      ? 'Resume'
-                      : 'Pause',
                 ),
 
                 // Edit
-                IconButton(
-                  onPressed: widget.onEdit,
-                  icon: const Icon(Icons.edit),
+                shad.Tooltip(
+                  tooltip: const shad.TooltipContainer(child: Text('Edit Quest')).call,
+                  child: shad.IconButton.ghost(
+                    onPressed: widget.onEdit,
+                    icon: const Icon(Icons.edit),
+                  ),
                 ),
+
 
                 // Archive Quest
                 if(!widget.quest.completed)
-                  IconButton(
-                    tooltip: 'Archive Quest',
-                    icon: const Icon(Icons.archive_outlined),
-                    onPressed: widget.onArchive,
-                  ),
+                  shad.Tooltip(
+                    tooltip: const shad.TooltipContainer(child: Text('Archive Quest')).call,
+                    child: shad.IconButton.ghost(
+                      icon: const Icon(Icons.archive_outlined),
+                      onPressed: widget.onArchive,
+                    ),
+                  )
               ],
             ),
 
@@ -191,7 +195,7 @@ class _QuestCardState extends State<QuestCard> {
             if (widget.quest.completed) ...[
               const SizedBox(height: 10),
 
-              ElevatedButton(
+              shad.Button.primary(
                 onPressed: widget.onArchive,
                 child: const Text('Archive'),
               ),
