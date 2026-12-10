@@ -1,5 +1,6 @@
 import '../widgets/quest_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shad;
 import '../services/palette_service.dart';
 import '../theme/quest_board_palette.dart';
 import 'package:flutter/services.dart';
@@ -100,7 +101,9 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
           color: selectedPalette.board,
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
           child: ExcludeFocus(
-            child: IgnorePointer(child: QuestCard.preview()),
+            child: IgnorePointer(
+              child: shad.Theme(data: selectedPalette.shadTheme, child: QuestCard.preview()),
+            ),
           ),
         ),
       ),

@@ -14,7 +14,7 @@ QuestModel createTutorialQuest() => QuestModel(
       title: 'Create your first quest',
       description: 'Click + and start creating your first quest.\n'
           'Every quest must have at least one task.\n'
-          'Every task have a count in case .... \n'
+          'Every task have a count in case .... TODO \n'
           'There are 3 types of quest, Principal, Secondary and Repetitive\n'
           'Principal and Secondary are just some separations so it helps to separate the priority\n'
           'Repetitive quest will reset every X days (as you selected) at 00:00.\n',

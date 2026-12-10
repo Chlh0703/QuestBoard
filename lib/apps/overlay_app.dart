@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../screens/quest_overlay.dart';
 import '../controllers/overlay_controller.dart';

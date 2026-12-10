@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shad;
 
 enum QuestBoardPalette {
   brown(
     'Brown',
+    Brightness.light,
     Color(0xFFBB9066),
     Color(0xFFF2DFB2),
     Color(0xFF352417),
@@ -11,6 +13,7 @@ enum QuestBoardPalette {
   ),
   paper(
     'Paper',
+    Brightness.light,
     Color(0xFFE6DCC6),
     Color(0xFFFFF8E8),
     Color(0xFF372D21),
@@ -19,6 +22,7 @@ enum QuestBoardPalette {
   ),
   night(
     'Night',
+    Brightness.dark,
     Color(0xFF202329),
     Color(0xFF343942),
     Color(0xFFF4F1EA),
@@ -28,6 +32,7 @@ enum QuestBoardPalette {
 
   const QuestBoardPalette(
     this.label,
+    this.brightness,
     this.board,
     this.card,
     this.text,
@@ -36,6 +41,7 @@ enum QuestBoardPalette {
   );
 
   final String label;
+  final Brightness brightness;
   final Color board;
   final Color card;
   final Color text;
@@ -45,9 +51,13 @@ enum QuestBoardPalette {
   ThemeData get theme => ThemeData(
     colorScheme: ColorScheme.fromSeed(
       seedColor: board,
-      brightness: ThemeData.estimateBrightnessForColor(card),
+      brightness: brightness,
     ),
   );
+
+  shad.ThemeData get shadTheme => brightness == Brightness.dark
+      ? const shad.ThemeData(colorScheme: shad.ColorSchemes.darkNeutral)
+      : const shad.ThemeData(colorScheme: shad.ColorSchemes.lightNeutral);
 
   static QuestBoardPalette fromId(String id) =>
       values.firstWhere((palette) => palette.name == id, orElse: () => brown);

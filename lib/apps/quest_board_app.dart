@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter_material/shadcn_flutter_material.dart' show MaterialShadcnApp;
 import 'package:quest_board/controllers/quest_controller.dart';
 import 'package:quest_board/services/player_service.dart';
 import 'package:quest_board/services/game_service.dart';
@@ -29,8 +30,9 @@ class QuestBoardApp extends StatelessWidget {
       builder: (context, palette, child) {
         return BoardAppearance(
           palette: palette,
-          child: MaterialApp(
-            theme: palette.theme,
+          child: MaterialShadcnApp(
+            theme: palette.shadTheme,
+            materialTheme: palette.theme,
             debugShowCheckedModeBanner: false,
             home: HomeScreen(
               questController: questController,

@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shad;
 import '../theme/quest_board_palette.dart';
 import 'package:quest_board/services/datetime_service.dart';
 import 'package:quest_board/widgets/task_list.dart';
@@ -77,21 +78,15 @@ class _QuestCardState extends State<QuestCard> {
     _timer?.cancel();
     super.dispose();
   }
-  
+
   @override
   Widget build(BuildContext context) {
     final palette = BoardAppearance.maybeOf(context) ?? QuestBoardPalette.brown;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-
-      child: Container(
+      child: shad.Card(
         padding: const EdgeInsets.all(14),
-
-        decoration: BoxDecoration(
-          color: palette.card,
-          borderRadius: BorderRadius.circular(10),
-        ),
-
+        fillColor: palette.card,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -186,29 +181,7 @@ class _QuestCardState extends State<QuestCard> {
 
             Align(
               alignment: Alignment.centerRight,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  '${widget.quest.experienceReward} EXP',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: widget.quest.completed
-                        ? palette.completed
-                        : palette.text,
-                    decoration: widget.quest.completed
-                        ? TextDecoration.lineThrough
-                        : TextDecoration.none,
-                  ),
-                ),
-              ),
+              child: shad.SecondaryBadge(child: Text('${widget.quest.experienceReward} EXP')),
             ),
 
             // =====================
