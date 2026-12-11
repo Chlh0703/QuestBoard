@@ -4,7 +4,7 @@ import '../models/quest_model.dart';
 import 'overlay_quest_card.dart';
 
 class OverlayQuestList extends StatelessWidget { // Stateless widget: dadas no se guardan aqui esto es escencialmente una "imagen"
-  final Function(QuestModel, TaskModel) onTaskTap;
+  final Function(QuestModel, TaskModel, bool decrease) onTaskTap;
 
   final List<QuestModel> quests;
 

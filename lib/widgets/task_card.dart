@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shad;
 import '../theme/quest_board_palette.dart';
 import 'package:quest_board/services/datetime_service.dart';
 
@@ -7,11 +8,13 @@ import '../models/task_model.dart';
 class TaskCard extends StatefulWidget {
   final TaskModel task;
   final VoidCallback onTap;
+  final VoidCallback onDecrease;
 
   const TaskCard({
     super.key,
     required this.task,
     required this.onTap,
+    required this.onDecrease,
   });
 
   @override
@@ -54,10 +57,10 @@ class _TaskCardState extends State<TaskCard> {
             children: [
               Row(
                 children: [
-                  Icon(
+                  shad.Icon(
                     widget.task.completed
-                        ? Icons.check_box
-                        : Icons.check_box_outline_blank,
+                        ? shad.LucideIcons.squareCheck
+                        : shad.LucideIcons.square,
                     color: widget.task.completed
                         ? (palette?.completed ?? Colors.green)
                         : (palette?.text ?? Colors.white),
@@ -66,7 +69,7 @@ class _TaskCardState extends State<TaskCard> {
                   const SizedBox(width: 8),
 
                   Expanded(
-                    child: Text(
+                    child: shad.Text(
                       widget.task.title,
                       style: TextStyle(
                         color: widget.task.completed
@@ -78,8 +81,26 @@ class _TaskCardState extends State<TaskCard> {
                       ),
                     ),
                   ),
+                  if (widget.task.targetCount != null && (widget.task.currentCount ?? 0) > 0) ...[
+                    IconButton.outlined(
+                      tooltip: 'Decrease count by 1',
+                      onPressed: widget.onDecrease,
+                      icon: const Icon(shad.LucideIcons.minus),
+                      style: IconButton.styleFrom(
+                        foregroundColor: palette?.text ?? Colors.white,
+                        side: BorderSide(color: (palette?.text ?? Colors.white).withValues(alpha: 0.6)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                        fixedSize: const Size.square(28),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: EdgeInsets.zero,
+                        iconSize: 16,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                  ],
                   if (widget.task.currentCount != null && widget.task.targetCount != null)
-                    Text(
+                    shad.Text(
                       '${widget.task.currentCount} / ${widget.task.targetCount}',
                       style: TextStyle(
                         fontSize: 14,
@@ -93,7 +114,7 @@ class _TaskCardState extends State<TaskCard> {
                   const SizedBox(width: 12),
 
                   if (widget.task.dueDate != null)
-                    Text(
+                    shad.Text(
                       DateTimeService.formatRemainingTime(widget.task.dueDate),
                       style: TextStyle(
                         fontSize: 14,
@@ -109,7 +130,7 @@ class _TaskCardState extends State<TaskCard> {
               ),
               const SizedBox(height: 6),
               if (widget.task.description != null)
-                Text(widget.task.description!,
+                shad.Text(widget.task.description!,
                   style: TextStyle(
                   fontSize: 12,
                   color: palette?.text ?? Colors.grey,

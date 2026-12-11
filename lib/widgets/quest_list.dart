@@ -10,7 +10,7 @@ class QuestList extends StatelessWidget {
   final Function(QuestModel) onQuestEdit;
   final Function(QuestModel) onQuestDelete;
   final Function(QuestModel) onQuestArchive;
-  final Function(QuestModel, TaskModel) onTaskTap;
+  final Function(QuestModel, TaskModel, bool decrease) onTaskTap;
 
   const QuestList({
     super.key,
@@ -108,8 +108,8 @@ class QuestList extends StatelessWidget {
                 onArchive: () {
                   onQuestArchive(quest);
                   },
-                onTaskTap: (task) {
-                  onTaskTap(quest, task);
+                onTaskTap: (task, decrease) {
+                  onTaskTap(quest, task, decrease);
                   },
               );
             },

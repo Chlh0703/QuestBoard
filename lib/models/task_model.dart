@@ -37,7 +37,7 @@ class TaskModel extends HiveObject {
   })  : id = id ?? const Uuid().v4();
 
   String get title => _title;
-  bool get completed => _completed;
+  bool get completed => _targetCount == null ? _completed : (_currentCount ?? 0) >= _targetCount!;
   DateTime? get dueDate => _dueDate;
   int? get currentCount => _currentCount;
   int? get targetCount => _targetCount;

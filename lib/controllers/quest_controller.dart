@@ -59,7 +59,7 @@ class QuestController {
     return _questService.removeArchivedQuest(quest);
   }
 
-  Future<void> completeTask(String questId, String taskId,) {
-    return _questService.updateQuest(questId, taskId: taskId);
+  Future<void> completeTask(String questId, String taskId, {bool decrease = false}) {
+    return _questService.updateQuest(questId, taskId: taskId, decrease: decrease);
   }
 }

@@ -5,7 +5,7 @@ import '../models/task_model.dart';
 import '../widgets/task_list.dart';
 
 class OverlayQuestCard extends StatelessWidget {
-  final Function(QuestModel, TaskModel) onTaskTap;
+  final Function(QuestModel, TaskModel, bool decrease) onTaskTap;
   final QuestModel quest;
 
   const OverlayQuestCard({
@@ -50,7 +50,7 @@ class OverlayQuestCard extends StatelessWidget {
             padding: const EdgeInsets.only(left: 20),
             child: TaskList(
               tasks: quest.tasks,
-              onTaskTap: (task) {onTaskTap(quest, task);},
+              onTaskTap: (task, decrease) {onTaskTap(quest, task, decrease);},
             ),
           ),
 

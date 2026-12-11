@@ -197,8 +197,8 @@ class HomeScreen extends StatelessWidget {
                              questController.removeArchivedQuest(quest);
                             },
                           // Change Completion On Task
-                          onTaskTap: (quest, task) {
-                            questController.completeTask(quest.id, task.id);
+                          onTaskTap: (quest, task, decrease) {
+                            questController.completeTask(quest.id, task.id, decrease: decrease);
                           },
                         ),
                       ),

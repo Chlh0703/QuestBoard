@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:quest_board/models/task_model.dart';
 import 'package:quest_board/services/player_achievements.dart';
 import 'package:quest_board/services/player_service.dart';
@@ -175,6 +175,7 @@ class QuestService extends ChangeNotifier {
     // Tasks
     List<TaskModel>? newTasks,
     String? taskId,
+    bool decrease = false,
   }) async {
     final quest = _quests.cast<QuestModel?>().firstWhere(
       (q) => q?.id == questId,
@@ -217,7 +218,7 @@ class QuestService extends ChangeNotifier {
       quest.setTasks(newTasks);
     } else if (taskId != null) {
       // Modificar una Task concreta
-      final completionChanged = quest.taskTapped(taskId);
+      final completionChanged = quest.taskTapped(taskId, decrease: decrease);
 
       if (completionChanged) {
         if (quest.completed) {

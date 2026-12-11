@@ -14,7 +14,7 @@ class QuestCard extends StatefulWidget {
   final VoidCallback onDelete;
   final VoidCallback onArchive;
   final VoidCallback onTogglePause;
-  final Function(TaskModel) onTaskTap;
+  final Function(TaskModel, bool decrease) onTaskTap;
 
   final QuestModel quest;
 
@@ -36,7 +36,7 @@ class QuestCard extends StatefulWidget {
           onDelete: _noop,
           onArchive: _noop,
           onTogglePause: _noop,
-          onTaskTap: (_) {},
+          onTaskTap: (_, _) {},
         );
 
   static final _sample = QuestModel(
@@ -122,7 +122,7 @@ class _QuestCardState extends State<QuestCard> {
                   child: shad.IconButton.ghost(
                     onPressed: widget.onTogglePause,
                     icon: Icon(
-                      widget.quest.paused ? Icons.play_arrow : Icons.pause,
+                      widget.quest.paused ? shad.LucideIcons.play : shad.LucideIcons.pause,
                       color: widget.quest.paused ? palette.completed : palette.pause,
                     ),
                   ),
@@ -133,7 +133,7 @@ class _QuestCardState extends State<QuestCard> {
                   tooltip: const shad.TooltipContainer(child: Text('Edit Quest')).call,
                   child: shad.IconButton.ghost(
                     onPressed: widget.onEdit,
-                    icon: const Icon(Icons.edit),
+                    icon: const Icon(shad.LucideIcons.pencil),
                   ),
                 ),
 
@@ -143,7 +143,7 @@ class _QuestCardState extends State<QuestCard> {
                   shad.Tooltip(
                     tooltip: const shad.TooltipContainer(child: Text('Archive Quest')).call,
                     child: shad.IconButton.ghost(
-                      icon: const Icon(Icons.archive_outlined),
+                      icon: const Icon(shad.LucideIcons.archive),
                       onPressed: widget.onArchive,
                     ),
                   )

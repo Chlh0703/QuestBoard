@@ -81,7 +81,7 @@ class WindowService implements QuestOverlayNotifier {
             await windowManager.focus();
             break;
           case "toggleTask":
-            await questController.completeTask(call.arguments["questId"], call.arguments["taskId"]);
+            await questController.completeTask(call.arguments["questId"], call.arguments["taskId"], decrease: call.arguments["decrease"] == true);
             break;
           default:
             return null;

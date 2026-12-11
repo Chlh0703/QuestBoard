@@ -4,7 +4,7 @@ import 'task_card.dart';
 
 class TaskList extends StatelessWidget {
   final List<TaskModel> tasks;
-  final Function(TaskModel) onTaskTap;
+  final Function(TaskModel, bool decrease) onTaskTap;
 
   const TaskList({
     super.key,
@@ -18,7 +18,8 @@ class TaskList extends StatelessWidget {
       children: tasks.map((task) {
         return TaskCard(
           task: task,
-          onTap: () => onTaskTap(task),
+          onTap: () => onTaskTap(task, false),
+          onDecrease: () => onTaskTap(task, true),
         );
       }).toList(),
     );

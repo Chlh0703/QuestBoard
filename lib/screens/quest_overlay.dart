@@ -66,12 +66,13 @@ class _QuestOverlayState extends State<QuestOverlay> {
     _hideTimer?.cancel();
   }
 
-  Future<void> _toggleTask(QuestModel quest, TaskModel task) async {
+  Future<void> _toggleTask(QuestModel quest, TaskModel task, bool decrease) async {
     await WindowService.sendToMain(
       "toggleTask",
       {
         "questId": quest.id,
         "taskId": task.id,
+        "decrease": decrease,
       },
     );
   }

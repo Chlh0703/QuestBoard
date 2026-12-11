@@ -79,7 +79,7 @@ class QuestModel extends HiveObject {
   void setReminderMinutesBefore(int minutes) => _reminderMinutesBefore = minutes;
   void setTasks(List<TaskModel> newTasks) => _tasks = newTasks;
 
-  bool taskTapped(String taskId) {
+  bool taskTapped(String taskId, {bool decrease = false}) {
     final task = _tasks.cast<TaskModel?>().firstWhere(
       (q) => q?.id == taskId,
       orElse: () => null,
@@ -89,13 +89,17 @@ class QuestModel extends HiveObject {
 
     final previousCompleted = _completed;
 
-    if (task.targetCount != null) {
-      if (task.currentCount! < task.targetCount!) {
-        task.setCurrentCount(task.currentCount! + 1);
+    final target = task.targetCount;
+    if (target != null) {
+      var count = task.currentCount ?? 0;
+      if (decrease) {
+        if (count > 0) count--;
+      } else if (count < target) {
+        count++;
       }
-      if (task.currentCount! == task.targetCount!) {
-        task.setCompletion(newCompletion: true);
-      }
+
+      task.setCurrentCount(count);
+      task.setCompletion(newCompletion: count == target);
     } else {
       task.setCompletion();
     }
