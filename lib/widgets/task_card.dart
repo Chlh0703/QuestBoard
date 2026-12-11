@@ -57,7 +57,7 @@ class _TaskCardState extends State<TaskCard> {
             children: [
               Row(
                 children: [
-                  shad.Icon(
+                  Icon(
                     widget.task.completed
                         ? shad.LucideIcons.squareCheck
                         : shad.LucideIcons.square,
@@ -69,7 +69,7 @@ class _TaskCardState extends State<TaskCard> {
                   const SizedBox(width: 8),
 
                   Expanded(
-                    child: shad.Text(
+                    child: Text(
                       widget.task.title,
                       style: TextStyle(
                         color: widget.task.completed
@@ -100,7 +100,7 @@ class _TaskCardState extends State<TaskCard> {
                     const SizedBox(width: 6),
                   ],
                   if (widget.task.currentCount != null && widget.task.targetCount != null)
-                    shad.Text(
+                    Text(
                       '${widget.task.currentCount} / ${widget.task.targetCount}',
                       style: TextStyle(
                         fontSize: 14,
@@ -114,7 +114,7 @@ class _TaskCardState extends State<TaskCard> {
                   const SizedBox(width: 12),
 
                   if (widget.task.dueDate != null)
-                    shad.Text(
+                    Text(
                       DateTimeService.formatRemainingTime(widget.task.dueDate),
                       style: TextStyle(
                         fontSize: 14,
@@ -130,7 +130,7 @@ class _TaskCardState extends State<TaskCard> {
               ),
               const SizedBox(height: 6),
               if (widget.task.description != null)
-                shad.Text(widget.task.description!,
+                Text(widget.task.description!,
                   style: TextStyle(
                   fontSize: 12,
                   color: palette?.text ?? Colors.grey,

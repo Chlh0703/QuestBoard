@@ -1,7 +1,6 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
-import 'package:shadcn_flutter/shadcn_flutter.dart' as shad;
+import 'package:shadcn_flutter/shadcn_flutter.dart';
 import '../theme/quest_board_palette.dart';
 import 'package:quest_board/services/datetime_service.dart';
 import 'package:quest_board/widgets/task_list.dart';
@@ -84,7 +83,7 @@ class _QuestCardState extends State<QuestCard> {
     final palette = BoardAppearance.maybeOf(context) ?? QuestBoardPalette.brown;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: shad.Card(
+      child: Card(
         padding: const EdgeInsets.all(14),
         fillColor: palette.card,
         child: Column(
@@ -115,35 +114,35 @@ class _QuestCardState extends State<QuestCard> {
             Row(
               children: [
                 // Play / Pause
-                shad.Tooltip(
-                  tooltip: shad.TooltipContainer(
+                Tooltip(
+                  tooltip: TooltipContainer(
                     child: Text(widget.quest.paused ? 'Resume' : 'Pause'),
                   ).call,
-                  child: shad.IconButton.ghost(
+                  child: IconButton.ghost(
                     onPressed: widget.onTogglePause,
                     icon: Icon(
-                      widget.quest.paused ? shad.LucideIcons.play : shad.LucideIcons.pause,
+                      widget.quest.paused ? LucideIcons.play : LucideIcons.pause,
                       color: widget.quest.paused ? palette.completed : palette.pause,
                     ),
                   ),
                 ),
 
                 // Edit
-                shad.Tooltip(
-                  tooltip: const shad.TooltipContainer(child: Text('Edit Quest')).call,
-                  child: shad.IconButton.ghost(
+                Tooltip(
+                  tooltip: const TooltipContainer(child: Text('Edit Quest')).call,
+                  child: IconButton.ghost(
                     onPressed: widget.onEdit,
-                    icon: const Icon(shad.LucideIcons.pencil),
+                    icon: const Icon(LucideIcons.pencil),
                   ),
                 ),
 
 
                 // Archive Quest
                 if(!widget.quest.completed)
-                  shad.Tooltip(
-                    tooltip: const shad.TooltipContainer(child: Text('Archive Quest')).call,
-                    child: shad.IconButton.ghost(
-                      icon: const Icon(shad.LucideIcons.archive),
+                  Tooltip(
+                    tooltip: const TooltipContainer(child: Text('Archive Quest')).call,
+                    child: IconButton.ghost(
+                      icon: const Icon(LucideIcons.archive),
                       onPressed: widget.onArchive,
                     ),
                   )
@@ -185,7 +184,7 @@ class _QuestCardState extends State<QuestCard> {
 
             Align(
               alignment: Alignment.centerRight,
-              child: shad.SecondaryBadge(child: Text('${widget.quest.experienceReward} EXP')),
+              child: SecondaryBadge(child: Text('${widget.quest.experienceReward} EXP')),
             ),
 
             // =====================
@@ -195,7 +194,7 @@ class _QuestCardState extends State<QuestCard> {
             if (widget.quest.completed) ...[
               const SizedBox(height: 10),
 
-              shad.Button.primary(
+              Button.primary(
                 onPressed: widget.onArchive,
                 child: const Text('Archive'),
               ),

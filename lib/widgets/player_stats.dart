@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 import '../models/player_model.dart';
 
@@ -39,12 +39,10 @@ class PlayerStats extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             // Avatar
-            const CircleAvatar(
-              radius: 70,
-              child: Icon(
-                Icons.person,
-                size: 100,
-              ),
+            const Avatar(
+              initials: 'QB',
+              size: 140,
+              borderRadius: 70,
             ),
 
             const SizedBox(height: 20),
@@ -86,9 +84,13 @@ class PlayerStats extends StatelessWidget {
 
             const SizedBox(height: 6),
 
-            LinearProgressIndicator(
-              value: expProgress,
-              minHeight: 10,
+            SizedBox(
+              width: double.infinity,
+              height: 10,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(5),
+                child: Progress(progress: expProgress),
+              ),
             ),
 
             const SizedBox(height: 5),
@@ -116,9 +118,13 @@ class PlayerStats extends StatelessWidget {
 
             const SizedBox(height: 6),
 
-            LinearProgressIndicator(
-              value: healthProgress,
-              minHeight: 10,
+            SizedBox(
+              width: double.infinity,
+              height: 10,
+              child:  ClipRRect(
+                borderRadius: BorderRadius.circular(5),
+                child: Progress(progress: healthProgress),
+              ),
             ),
 
             const SizedBox(height: 5),
