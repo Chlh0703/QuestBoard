@@ -7,6 +7,7 @@ class OverlayController extends ChangeNotifier { // Controllador de overlay
   static bool alwaysOnTop = true;
 
   Future<void> show() async {
+    if (visible) return;
     visible = true;
     await OverlayService.disableClickThrough();
     notifyListeners();

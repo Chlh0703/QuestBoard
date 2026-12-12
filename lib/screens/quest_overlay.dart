@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:quest_board/controllers/overlay_controller.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shad;
 import 'package:window_manager/window_manager.dart';
 import '../models/quest_model.dart';
 import '../models/task_model.dart';
@@ -34,20 +35,19 @@ class QuestOverlay extends StatefulWidget { // Caso de stateful ya que hay dadas
 }
 
 class _QuestOverlayState extends State<QuestOverlay> {
+  int _tabIndex = 0;
   Timer? _hideTimer; // instanciador del timer
-  bool _mouseInside = false;
   late VoidCallback _overlayListener;
 
   @override
   void initState() {
     super.initState();
-    _startHideTimer();
+    if (widget.overlayController.visible) _startHideTimer();
 
     _overlayListener = () {
       if (widget.overlayController.visible) {
         _startHideTimer();
       } else {
-        _mouseInside = false;
         _hideTimer?.cancel();
       }
       setState(() {}); // Reset de estado
@@ -58,17 +58,13 @@ class _QuestOverlayState extends State<QuestOverlay> {
 
   void _startHideTimer() {
     _hideTimer?.cancel(); // Cancela lo pendiente del timer
-    if (_mouseInside || !widget.overlayController.visible) return;
     _hideTimer = Timer( // Aqui es donde define cuanto dura y que hace
       const Duration(seconds: 3),
-      () {
-        if (!_mouseInside && widget.overlayController.visible) widget.overlayController.hide();
-      },
+      widget.overlayController.hide,
     );
   }
 
-  void _onMouseInside(PointerEvent event) {
-    _mouseInside = true;
+  void _cancelHideTimer() {
     _hideTimer?.cancel();
   }
 
@@ -95,9 +91,6 @@ class _QuestOverlayState extends State<QuestOverlay> {
     return AnimatedBuilder(
       animation: widget.overlayQuestService,
       builder: (context, child) {
-        final windows = defaultTargetPlatform == TargetPlatform.windows;
-        final mac = defaultTargetPlatform == TargetPlatform.macOS;
-        final canDragHeader = windows || mac;
         final board = Scaffold(
           backgroundColor: Colors.transparent,
           body: SafeArea(
@@ -120,13 +113,11 @@ class _QuestOverlayState extends State<QuestOverlay> {
                         Expanded(
                           child: GestureDetector(
                             behavior: HitTestBehavior.opaque,
-                            onPanStart: canDragHeader
-                                ? (_) => windowManager.startDragging()
-                                : null,
+                            onPanStart: (_) => windowManager.startDragging(),
                             child: const Row(
                               children: [
                                 Icon(
-                                  Icons.drag_indicator,
+                                  shad.LucideIcons.gripVertical,
                                   color: Colors.white70,
                                   size: 20,
                                 ),
@@ -148,54 +139,54 @@ class _QuestOverlayState extends State<QuestOverlay> {
                           ),
                         ),
 
-
-                        // Botón apra reabrir main menu
-                        IconButton(
-                          onPressed: () {
-                            WindowService.sendToMain("showMainWindow", null);
-                          },
-                          icon: const Icon(
-                            Icons.home,
-                            color: Colors.white,
+                        shad.Tooltip(
+                          tooltip: (_) => const shad.TooltipContainer(
+                            child: Text('Open QuestBoard'),
                           ),
-                          tooltip: "Open QuestBoard",
+                          child: shad.IconButton.ghost(
+                            icon: const Icon(shad.LucideIcons.house, size: 20),
+                            onPressed: () {
+                              WindowService.sendToMain("showMainWindow", null);
+                            },
+                          ),
                         ),
                       ],
                     ),
+                    shad.TabList(
+                      index: _tabIndex,
+                      onChanged: (value) {
+                        setState(() {
+                          _tabIndex = value;
+                        });
+                      },
+                      children: [
+                        for (final label in const ['P', 'S', 'R'])
+                          shad.TabChildWidget(
+                            indexed: true,
+                            child: Expanded(
+                              child: shad.TabItem(child: Center(heightFactor: 1, child: Text(label))),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
                     Expanded(
-                      child: DefaultTabController(
-                        length: 3,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            TabBar(
-                              tabs: const [
-                                Tab(text: 'P'),
-                                Tab(text: 'S'),
-                                Tab(text: 'R'),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Expanded(
-                              child: TabBarView(
-                                children: [
-                                  OverlayQuestList(
-                                    quests: widget.overlayQuestService.quests.where((x) => x.classification == 1).toList(),
-                                    onTaskTap: _toggleTask,
-                                  ),
-                                  OverlayQuestList(
-                                    quests: widget.overlayQuestService.quests.where((x) => x.classification == 2).toList(),
-                                    onTaskTap: _toggleTask,
-                                  ),
-                                  OverlayQuestList(
-                                    quests: widget.overlayQuestService.quests.where((x) => x.classification == 3).toList(),
-                                    onTaskTap: _toggleTask,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
+                      child: IndexedStack(
+                        index: _tabIndex,
+                        children: [
+                          OverlayQuestList(
+                            quests: widget.overlayQuestService.quests.where((x) => x.classification == 1).toList(),
+                            onTaskTap: _toggleTask,
+                          ),
+                          OverlayQuestList(
+                            quests: widget.overlayQuestService.quests.where((x) => x.classification == 2).toList(),
+                            onTaskTap: _toggleTask,
+                          ),
+                          OverlayQuestList(
+                            quests: widget.overlayQuestService.quests.where((x) => x.classification == 3).toList(),
+                            onTaskTap: _toggleTask,
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -207,15 +198,9 @@ class _QuestOverlayState extends State<QuestOverlay> {
         );
         if (!widget.overlayController.visible) return board;
         return MouseRegion(
-          onEnter: _onMouseInside,
-          onHover: _onMouseInside,
-          onExit: (_) {
-            _mouseInside = false;
-            _startHideTimer();
-          },
-          child: canDragHeader
-              ? _OverlayResizeBorder(child: board)
-              : board,
+          onEnter: (_) => _cancelHideTimer(),
+          onExit: (_) => _startHideTimer(),
+          child: _OverlayResizeBorder(child: board),
         );
       },
     );
