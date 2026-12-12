@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shad;
+import 'package:shadcn_flutter_material/shadcn_flutter_material.dart' show MaterialShadcnApp;
 
 import '../screens/quest_overlay.dart';
 import '../controllers/overlay_controller.dart';
@@ -18,14 +19,12 @@ class OverlayApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialShadcnApp(
       debugShowCheckedModeBanner: false,
-      home: shad.ShadcnLayer(
-        theme: const shad.ThemeData.dark(colorScheme: shad.ColorSchemes.darkNeutral),
-        child: QuestOverlay(
-          overlayQuestService: overlayQuestService,
-          overlayController: overlayController,
-        ),
+      theme: const shad.ThemeData.dark(colorScheme: shad.ColorSchemes.darkNeutral),
+      home: QuestOverlay(
+        overlayQuestService: overlayQuestService,
+        overlayController: overlayController,
       ),
     );
   }
