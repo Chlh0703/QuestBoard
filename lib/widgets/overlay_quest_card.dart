@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shad;
 
 import '../models/quest_model.dart';
 import '../models/task_model.dart';
@@ -26,18 +27,25 @@ class OverlayQuestCard extends StatelessWidget {
           // QUEST
           // =====================
 
-          Text(
-            quest.completed
-                ? "■ ${quest.title}"
-                : "□ ${quest.title}",
-            style: TextStyle(
-              color: quest.completed
-                  ? Colors.green
-                  : Colors.white,
-              decoration: quest.completed
-                  ? TextDecoration.lineThrough
-                  : TextDecoration.none,
-            ),
+          Row(
+            children: [
+              Icon(
+                quest.completed ? shad.LucideIcons.squareCheck : shad.LucideIcons.square,
+                size: 16,
+                color: quest.completed ? Colors.green : Colors.white,
+                semanticLabel: quest.completed ? 'Completed' : 'Incomplete',
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  quest.title,
+                  style: TextStyle(
+                    color: quest.completed ? Colors.green : Colors.white,
+                    decoration: quest.completed ? TextDecoration.lineThrough : TextDecoration.none,
+                  ),
+                ),
+              ),
+            ],
           ),
 
           const SizedBox(height: 4),

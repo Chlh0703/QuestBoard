@@ -35,6 +35,7 @@ class QuestOverlay extends StatefulWidget { // Caso de stateful ya que hay dadas
 
 class _QuestOverlayState extends State<QuestOverlay> {
   Timer? _hideTimer; // instanciador del timer
+  bool _mouseInside = false;
   late VoidCallback _overlayListener;
 
   @override
@@ -42,9 +43,12 @@ class _QuestOverlayState extends State<QuestOverlay> {
     super.initState();
     _startHideTimer();
 
-    _overlayListener = () async {
+    _overlayListener = () {
       if (widget.overlayController.visible) {
-        _startHideTimer(); // al escuchar que se ha activado, inicia timer tambien
+        _startHideTimer();
+      } else {
+        _mouseInside = false;
+        _hideTimer?.cancel();
       }
       setState(() {}); // Reset de estado
     };
@@ -54,15 +58,17 @@ class _QuestOverlayState extends State<QuestOverlay> {
 
   void _startHideTimer() {
     _hideTimer?.cancel(); // Cancela lo pendiente del timer
+    if (_mouseInside || !widget.overlayController.visible) return;
     _hideTimer = Timer( // Aqui es donde define cuanto dura y que hace
       const Duration(seconds: 3),
-          () async {
-        widget.overlayController.hide();
+      () {
+        if (!_mouseInside && widget.overlayController.visible) widget.overlayController.hide();
       },
     );
   }
 
-  void _cancelHideTimer() {
+  void _onMouseInside(PointerEvent event) {
+    _mouseInside = true;
     _hideTimer?.cancel();
   }
 
@@ -199,10 +205,15 @@ class _QuestOverlayState extends State<QuestOverlay> {
             ),
           ),
         );
+        if (!widget.overlayController.visible) return board;
         return MouseRegion(
-          onEnter: (_) => _cancelHideTimer(),
-          onExit: (_) => _startHideTimer(),
-          child: canDragHeader && widget.overlayController.visible
+          onEnter: _onMouseInside,
+          onHover: _onMouseInside,
+          onExit: (_) {
+            _mouseInside = false;
+            _startHideTimer();
+          },
+          child: canDragHeader
               ? _OverlayResizeBorder(child: board)
               : board,
         );
