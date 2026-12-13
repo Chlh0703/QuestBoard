@@ -1,88 +1,135 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:quest_board/controllers/quest_controller.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shad;
 
 void showArchivedQuestsDialog(
-    BuildContext context, {
-      required QuestController questController,
-    }) {
-  showDialog(
+  BuildContext context, {
+  required QuestController questController,
+}) {
+  const pageSize = 7;
+  var page = 1;
+
+  showDialog<void>(
     context: context,
     builder: (dialogContext) {
-      return AnimatedBuilder(
-        animation: questController.listenable,
-        builder: (context, child) {
-          final archivedQuests = questController.archivedQuests;
+      return Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: StatefulBuilder(
+            builder: (context, setState) => AnimatedBuilder(
+              animation: questController.listenable,
+              builder: (context, child) {
+                final archivedQuests = questController.archivedQuests;
 
-          return AlertDialog(
-            title: const Text('Archived Quests'),
+                final totalPages =
+                    (archivedQuests.length + pageSize - 1) ~/ pageSize;
+                page = totalPages == 0 ? 1 : page.clamp(1, totalPages);
+                final visibleQuests = archivedQuests
+                    .skip((page - 1) * pageSize)
+                    .take(pageSize)
+                    .toList();
 
-            content: SizedBox(
-              width: 400,
-              child: archivedQuests.isEmpty
-                  ? const Center(
-                child: Text('No archived quests.'),
-              )
-                  : ListView.builder(
-                shrinkWrap: true,
-                itemCount: archivedQuests.length,
-                itemBuilder: (context, index) {
-                  final quest = archivedQuests[index];
+                return shad.AlertDialog(
+                  title: const Text('Archived Quests'),
 
-                  return ListTile(
-                    leading: const Icon(Icons.archive),
+                  content: SizedBox(
+                    width: 400,
+                    child: archivedQuests.isEmpty
+                      ? const Text(
+                        'No archived quests.',
+                        textAlign: TextAlign.center,
+                      )
+                      : ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight:
+                              (MediaQuery.sizeOf(context).height - 180)
+                                  .clamp(72.0, 320.0),
+                        ),
+                        child: Material(
+                          type: MaterialType.transparency,
+                          child: ListView.builder(
+                            shrinkWrap: true,
+                            itemCount: visibleQuests.length,
+                            itemBuilder: (context, index) {
+                              final quest = visibleQuests[index];
 
-                    title: Text(quest.title),
+                              return ListTile(
+                                leading: const Icon(
+                                  shad.LucideIcons.archive,
+                                ),
 
-                    subtitle: Text(
-                      switch (quest.classification) {
-                        1 => 'Principal',
-                        2 => 'Secondary',
-                        3 => 'Repetitive',
-                        _ => 'Unknown',
+                                title: Text(quest.title),
+
+                                subtitle: Text(
+                                  switch (quest.classification) {
+                                    1 => 'Principal',
+                                    2 => 'Secondary',
+                                    3 => 'Repetitive',
+                                    _ => 'Unknown',
+                                  },
+                                ),
+
+                                trailing: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    shad.Tooltip(
+                                      tooltip: const shad.TooltipContainer(
+                                        child: Text('Restore Quest'),
+                                      ).call,
+                                      child: shad.IconButton.ghost(
+                                        icon: const Icon(
+                                          shad.LucideIcons.archiveRestore,
+                                          color: Colors.green,
+                                        ),
+                                        onPressed: () async {
+                                          await questController
+                                              .restoreQuest(quest);
+                                        },
+                                      ),
+                                    ),
+
+                                    shad.Tooltip(
+                                      tooltip: const shad.TooltipContainer(
+                                        child: Text('Delete permanently'),
+                                      ).call,
+                                      child: shad.IconButton.destructive(
+                                        icon: const Icon(
+                                          shad.LucideIcons.trash2,
+                                          color: Colors.red,
+                                        ),
+                                        onPressed: () async {
+                                          await questController
+                                              .removeArchivedQuest(quest);
+                                        },
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                  ),
+
+                  actions: [
+                    shad.Pagination(
+                      page: page,
+                      totalPages: totalPages,
+                      onPageChanged: (value) => setState(() => page = value),
+                    ),
+                    shad.GhostButton(
+                      onPressed: () {
+                        Navigator.pop(dialogContext);
                       },
+                      child: const Text('Close'),
                     ),
-
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          tooltip: 'Restore Quest',
-                          icon: const Icon(
-                            Icons.unarchive_outlined,
-                            color: Colors.green,
-                          ),
-                          onPressed: () async {
-                            await questController.restoreQuest(quest);
-                          },
-                        ),
-
-                        IconButton(
-                          tooltip: 'Delete permanently',
-                          icon: const Icon(
-                            Icons.delete_outline,
-                            color: Colors.red,
-                          ),
-                          onPressed: () async {
-                            await questController.removeArchivedQuest(quest);
-                          },
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
+                  ],
+                );
+              },
             ),
-
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(dialogContext);
-                },
-                child: const Text('Close'),
-              ),
-            ],
-          );
-        },
+          ),
+        ),
       );
     },
   );

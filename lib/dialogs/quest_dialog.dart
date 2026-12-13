@@ -334,22 +334,17 @@ void showQuestDialog(
                   int.tryParse(experienceController.text) ?? 0;
 
               if (experience < 1 || experience > 1000) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      'Experience must be between 1 and 1000.',
-                    ),
-                  ),
-                );
+                _showQuestError(dialogContext, 'Experience must be between 1 and 1000.',);
                 return;
               }
 
               if (titleController.text.trim().isEmpty) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Title cannot be empty.'),
-                  ),
-                );
+                _showQuestError(dialogContext, 'Title cannot be empty.');
+                return;
+              }
+
+              if (classification == 3 && dueDate == null){
+                _showQuestError(dialogContext, 'Repetitive Quests must have a repeat Interval');
                 return;
               }
 
@@ -390,5 +385,26 @@ void showQuestDialog(
         },
       );
     },
+  );
+}
+
+void _showQuestError(BuildContext context, String message) {
+  showDialog<void>(
+    context: context,
+    builder: (context) => Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 300),
+        child: shad.AlertDialog(
+          title: const Text('Check quest details'),
+          content: Text(message),
+          actions: [
+            shad.PrimaryButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      ),
+    ),
   );
 }

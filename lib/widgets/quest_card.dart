@@ -196,6 +196,7 @@ class _QuestCardState extends State<QuestCard> {
 
               Button.primary(
                 onPressed: widget.onArchive,
+                leading: const Icon(LucideIcons.archive),
                 child: const Text('Archive'),
               ),
             ],
