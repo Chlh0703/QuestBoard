@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shad;
 
 import '../models/achievement_model.dart';
 import '../services/player_achievements.dart';
@@ -9,170 +10,165 @@ void showAchievementsDialog(
     }) {
   showDialog(
     context: context,
-    builder: (context) {
-      return AnimatedBuilder(
-        animation: playerAchievements,
-        builder: (context, child) {
-          return AchievementsDialog(
-            playerAchievements: playerAchievements,
-          );
-        },
-      );
-    },
+    builder: (dialogContext) => Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: AnimatedBuilder(
+          animation: playerAchievements,
+          builder: (context, child) {
+            final achievements = playerAchievements.achievements;
+
+            return shad.AlertDialog(
+              title: const Row(
+                children: [
+                  Icon(shad.LucideIcons.trophy),
+                  SizedBox(width: 12),
+                  Text('Achievements'),
+                ],
+              ),
+
+              content: SizedBox(
+                width: 450,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Progreso global.
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Unlocked achievements'),
+
+                        Text(
+                          '${playerAchievements.unlockedCount}'
+                          ' / ${playerAchievements.totalAchievements}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    SizedBox(
+                      width: double.infinity,
+                      height: 10,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(5),
+                        child: shad.Progress(
+                          progress: playerAchievements.completionPercentage,
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // Lista de achievements.
+                    if (achievements.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Text(
+                          'No achievements available yet.',
+                          textAlign: TextAlign.center,
+                        ),
+                      )
+                    else
+                      Flexible(
+                        child: ListView.separated(
+                          shrinkWrap: true,
+                          itemCount: achievements.length,
+                          separatorBuilder: (context, index) =>
+                          const Divider(height: 1),
+                          itemBuilder: (context, index) {
+                            final achievement = achievements[index];
+
+                            return _buildAchievementTile(achievement);
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text('Close'),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    ),
   );
 }
 
-class AchievementsDialog extends StatelessWidget {
-  final PlayerAchievements playerAchievements;
+Widget _buildAchievementTile(AchievementModel achievement) {
+  final unlocked = achievement.unlocked;
+  final unlockedAt = achievement.unlockedAt;
 
-  const AchievementsDialog({
-    super.key,
-    required this.playerAchievements,
-  });
+  return shad.Basic(
+    theme: const shad.BasicTheme(
+      padding: EdgeInsets.symmetric(vertical: 12),
+    ),
 
-  @override
-  Widget build(BuildContext context) {
-    final achievements = playerAchievements.achievements;
-
-    return AlertDialog(
-      title: const Row(
-        children: [
-          Icon(Icons.emoji_events_outlined),
-          SizedBox(width: 12),
-          Text('Achievements'),
-        ],
+    leading: CircleAvatar(
+      backgroundColor: unlocked
+          ? Colors.amber.withValues(alpha: 0.2)
+          : Colors.grey.withValues(alpha: 0.15),
+      child: Icon(
+        unlocked
+            ? shad.LucideIcons.trophy
+            : shad.LucideIcons.lockKeyhole,
+        color: unlocked ? Colors.amber.shade800 : Colors.grey,
       ),
+    ),
 
-      content: SizedBox(
-        width: 450,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Progreso global.
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Unlocked achievements'),
-
-                Text(
-                  '${playerAchievements.unlockedCount}'
-                      ' / ${playerAchievements.totalAchievements}',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 12),
-
-            LinearProgressIndicator(
-              value: playerAchievements.completionPercentage,
-              minHeight: 8,
-              borderRadius: BorderRadius.circular(4),
-            ),
-
-            const SizedBox(height: 20),
-
-            // Lista de achievements.
-            if (achievements.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(24),
-                child: Text(
-                  'No achievements available yet.',
-                  textAlign: TextAlign.center,
-                ),
-              )
-            else
-              Flexible(
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: achievements.length,
-                  separatorBuilder: (context, index) =>
-                  const Divider(height: 1),
-                  itemBuilder: (context, index) {
-                    final achievement = achievements[index];
-
-                    return _buildAchievementTile(achievement);
-                  },
-                ),
-              ),
-          ],
-        ),
+    title: Text(
+      achievement.title,
+      style: TextStyle(
+        fontWeight: FontWeight.bold,
+        color: unlocked ? null : Colors.grey,
       ),
+    ),
 
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Close'),
-        ),
-      ],
-    );
-  }
+    subtitle: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 4),
 
-  Widget _buildAchievementTile(AchievementModel achievement) {
-    final unlocked = achievement.unlocked;
+        Text(achievement.description),
 
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(vertical: 4),
-
-      leading: CircleAvatar(
-        backgroundColor: unlocked
-            ? Colors.amber.withValues(alpha: 0.2)
-            : Colors.grey.withValues(alpha: 0.15),
-        child: Icon(
-          unlocked
-              ? Icons.emoji_events
-              : Icons.lock_outline,
-          color: unlocked ? Colors.amber.shade800 : Colors.grey,
-        ),
-      ),
-
-      title: Text(
-        achievement.title,
-        style: TextStyle(
-          fontWeight: FontWeight.bold,
-          color: unlocked ? null : Colors.grey,
-        ),
-      ),
-
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+        if (unlocked && unlockedAt != null) ...[
           const SizedBox(height: 4),
 
-          Text(achievement.description),
-
-          if (unlocked && achievement.unlockedAt != null) ...[
-            const SizedBox(height: 4),
-
-            Text(
-              'Unlocked: ${_formatDate(achievement.unlockedAt!)}',
-              style: const TextStyle(
-                fontSize: 12,
-                color: Colors.green,
-              ),
+          Text(
+            'Unlocked: ${_formatDate(unlockedAt)}',
+            style: const TextStyle(
+              fontSize: 12,
+              color: Colors.green,
             ),
-          ],
+          ),
         ],
-      ),
+      ],
+    ),
 
-      trailing: unlocked
-          ? const Icon(
-        Icons.check_circle,
-        color: Colors.green,
-      )
-          : const Icon(
-        Icons.lock_outline,
-        color: Colors.grey,
-      ),
-    );
-  }
+    trailing: unlocked
+        ? const Icon(
+      shad.LucideIcons.circleCheckBig,
+      color: Colors.green,
+    )
+        : const Icon(
+      shad.LucideIcons.lockKeyhole,
+      color: Colors.grey,
+    ),
+  );
+}
 
-  String _formatDate(DateTime date) {
-    final day = date.day.toString().padLeft(2, '0');
-    final month = date.month.toString().padLeft(2, '0');
+String _formatDate(DateTime date) {
+  final day = date.day.toString().padLeft(2, '0');
+  final month = date.month.toString().padLeft(2, '0');
 
-    return '$day/$month/${date.year}';
-  }
+  return '$day/$month/${date.year}';
 }

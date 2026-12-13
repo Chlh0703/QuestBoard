@@ -53,7 +53,10 @@ void showArchivedQuestsDialog(
                             itemBuilder: (context, index) {
                               final quest = visibleQuests[index];
 
-                              return ListTile(
+                              return shad.Basic(
+                                theme: const shad.BasicTheme(
+                                  padding: EdgeInsets.symmetric(vertical: 12),
+                                ),
                                 leading: const Icon(
                                   shad.LucideIcons.archive,
                                 ),
