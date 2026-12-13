@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shad;
 
 import '../models/player_statistics.dart';
 import '../services/player_service.dart';
@@ -39,8 +40,8 @@ class StatisticsDialog extends StatelessWidget {
 
   static const List<Color> questTypeColors = [
     Colors.amber,
-    Colors.blue,
-    Colors.green,
+    Colors.lightGreen,
+    Colors.cyan,
   ];
 
   @override
@@ -48,11 +49,10 @@ class StatisticsDialog extends StatelessWidget {
     final values = statistics.completedQuestsByType;
 
     final total = values.fold<int>(
-      0,
-          (sum, value) => sum + value,
+      0, (sum, value) => sum + value,
     );
 
-    return AlertDialog(
+    final dialog = shad.AlertDialog(
       title: const Text('Player Statistics'),
 
       content: SizedBox(
@@ -137,7 +137,9 @@ class StatisticsDialog extends StatelessWidget {
 
             const SizedBox(height: 16),
 
-            const Divider(),
+            const shad.Divider(),
+
+            const SizedBox(height: 16),
 
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -161,11 +163,18 @@ class StatisticsDialog extends StatelessWidget {
       ),
 
       actions: [
-        TextButton(
+        shad.PrimaryButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Close'),
         ),
       ],
+    );
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: SingleChildScrollView(child: dialog),
+      ),
     );
   }
 }
