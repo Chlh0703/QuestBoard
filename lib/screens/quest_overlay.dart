@@ -215,7 +215,8 @@ class _OverlayResizeBorder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final windows = defaultTargetPlatform == TargetPlatform.windows;
-    const thickness = 10.0;
+    const thickness = 3.0;
+    const cornerSize = 10.0;
 
     Widget handle(ResizeEdge edge, {double? left, double? top, double? right, double? bottom}) {
       final cursor = switch (edge) {
@@ -227,10 +228,13 @@ class _OverlayResizeBorder extends StatelessWidget {
           windows ? SystemMouseCursors.resizeUpRightDownLeft : SystemMouseCursors.precise,
       };
       final verticalEdge = edge == ResizeEdge.top || edge == ResizeEdge.bottom;
+      final isCorner = (left == null || right == null) &&
+          (top == null || bottom == null);
+      final size = isCorner ? cornerSize : thickness;
       return Positioned(
         left: left, right: right, top: top, bottom: bottom,
-        width: left == null || right == null ? thickness : null,
-        height: top == null || bottom == null ? thickness : null,
+        width: left == null || right == null ? size : null,
+        height: top == null || bottom == null ? size : null,
         child: MouseRegion(
           cursor: cursor,
           child: windows

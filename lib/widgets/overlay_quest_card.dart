@@ -27,25 +27,14 @@ class OverlayQuestCard extends StatelessWidget {
           // QUEST
           // =====================
 
-          Row(
-            children: [
-              Icon(
-                quest.completed ? shad.LucideIcons.squareCheck : shad.LucideIcons.square,
-                size: 16,
-                color: quest.completed ? Colors.green : Colors.white,
-                semanticLabel: quest.completed ? 'Completed' : 'Incomplete',
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  quest.title,
-                  style: TextStyle(
-                    color: quest.completed ? Colors.green : Colors.white,
-                    decoration: quest.completed ? TextDecoration.lineThrough : TextDecoration.none,
-                  ),
-                ),
-              ),
-            ],
+          Text(
+            quest.title,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: quest.completed ? Colors.green : Colors.white,
+              decoration: quest.completed ? TextDecoration.lineThrough : TextDecoration.none,
+            ),
           ),
 
           const SizedBox(height: 4),
