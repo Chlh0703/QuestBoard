@@ -12,87 +12,58 @@ import '../services/configuration_service.dart';
 import '../services/quest_service.dart';
 
 void showConfigurationDialog(BuildContext context) {
-  showDialog(
-    context: context,
-    builder: (context) {
-      return const ConfigurationDialog();
-    },
-  );
-}
-
-class ConfigurationDialog extends StatefulWidget {
-  const ConfigurationDialog({super.key});
-
-
-  @override
-  State<ConfigurationDialog> createState() => _ConfigurationDialogState();
-}
-
-class _ConfigurationDialogState extends State<ConfigurationDialog> {
-  HotKeyModifier _savedModifier = HotkeyService.modifierKey;
-  PhysicalKeyboardKey _savedKey = HotkeyService.mainKey;
-  bool _savedAlwaysOnTop = OverlayController.alwaysOnTop;
-  bool _savedNotifications = QuestService.notificationsEnabled;
-  QuestBoardPalette _savedPalette = PaletteService.palette;
-  late HotKeyModifier selectedModifier = _savedModifier;
-  late PhysicalKeyboardKey selectedKey = _savedKey;
-  late bool isAlwaysOnTop = _savedAlwaysOnTop;
-  late bool notificationsEnabled = _savedNotifications;
-  late QuestBoardPalette selectedPalette = _savedPalette;
+  HotKeyModifier savedModifier = HotkeyService.modifierKey;
+  PhysicalKeyboardKey savedKey = HotkeyService.mainKey;
+  bool savedAlwaysOnTop = OverlayController.alwaysOnTop;
+  bool savedNotifications = QuestService.notificationsEnabled;
+  QuestBoardPalette savedPalette = PaletteService.palette;
+  HotKeyModifier selectedModifier = savedModifier;
+  PhysicalKeyboardKey selectedKey = savedKey;
+  bool isAlwaysOnTop = savedAlwaysOnTop;
+  bool notificationsEnabled = savedNotifications;
+  QuestBoardPalette selectedPalette = savedPalette;
 
   final List<HotKeyModifier> modifiers = HotKeyModifier.values;
   final List<PhysicalKeyboardKey> keys = HotkeyService.supportedKeys;
-  final ConfigurationService _configurationService = ConfigurationService();
+  final ConfigurationService configurationService = ConfigurationService();
 
-  Future<void> saveConfiguration() async {
-    if (_saving) return;
-    setState(() => _saving = true);
-    final modifier = selectedModifier;
-    final key = selectedKey;
-    final onTop = isAlwaysOnTop;
-    final notifications = notificationsEnabled;
-    final palette = selectedPalette;
-    try {
-      if (modifier != _savedModifier || key != _savedKey) {
-        await _configurationService.updateHotkey(modifier: modifier, key: key);
-        _savedModifier = modifier;
-        _savedKey = key;
-      }
-      if (onTop != _savedAlwaysOnTop) {
-        await _configurationService.setOverlayAlwaysOnTop(onTop);
-        _savedAlwaysOnTop = onTop;
-      }
-      if (notifications != _savedNotifications) {
-        await _configurationService.setNotificationsEnabled(notifications);
-        _savedNotifications = notifications;
-      }
+  int tabIndex = 0;
+  bool saving = false;
+  final messenger = ScaffoldMessenger.of(context);
 
-      if (palette != _savedPalette) {
-        await _configurationService.setPalette(palette);
-        _savedPalette = palette;
-      }
-      if (!mounted) return;
-
-      Navigator.of(context).pop();
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Configuration updated successfully')),
-      );
-    } catch (error) {
-      if (!mounted) return;
-      setState(() => _saving = false);
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(error.toString()),
+  Widget buildSelect<T>({
+    required String label,
+    required T value,
+    required List<T> items,
+    required String Function(T) itemLabel,
+    required ValueChanged<T> onChanged,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(label),
+        const SizedBox(height: 4),
+        shad.Select<T>(
+          value: value,
+          itemBuilder: (context, item) => Text(itemLabel(item)),
+          popupConstraints: const BoxConstraints(maxHeight: 300, maxWidth: 200),
+          onChanged: saving ? null : (item) {
+            if (item != null) onChanged(item);
+          },
+          popup: (_) => shad.SelectPopup(
+            items: shad.SelectItemList(
+              children: [
+                for (final item in items)
+                  shad.SelectItemButton(value: item, child: Text(itemLabel(item))),
+              ],
+            ),
+          ),
         ),
-      );
-    }
+      ],
+    );
   }
 
-  bool _saving = false;
-
-  Widget _buildPalettePreview() {
+  Widget buildPalettePreview() {
     return BoardAppearance(
       palette: selectedPalette,
       child: Theme(
@@ -110,190 +81,225 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
     );
   }
 
+  showDialog(
+    context: context,
+    builder: (dialogContext) => Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: StatefulBuilder(
+          builder: (context, setState) {
+            Future<void> saveConfiguration() async {
+              if (saving) return;
+              setState(() => saving = true);
+              final modifier = selectedModifier;
+              final key = selectedKey;
+              final onTop = isAlwaysOnTop;
+              final notifications = notificationsEnabled;
+              final palette = selectedPalette;
+              try {
+                if (modifier != savedModifier || key != savedKey) {
+                  await configurationService.updateHotkey(modifier: modifier, key: key);
+                  savedModifier = modifier;
+                  savedKey = key;
+                }
+                if (onTop != savedAlwaysOnTop) {
+                  await configurationService.setOverlayAlwaysOnTop(onTop);
+                  savedAlwaysOnTop = onTop;
+                }
+                if (notifications != savedNotifications) {
+                  await configurationService.setNotificationsEnabled(notifications);
+                  savedNotifications = notifications;
+                }
 
-  @override
-  Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 2,
-      child: AlertDialog(
-        title: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Configuration'),
-            TabBar(
-              tabs: [
-                Tab(text: 'Main'),
-                Tab(text: 'Overlay'),
-              ],
-            ),
-          ],
-        ),
-        content: SizedBox(
-          width: 350,
-          height: 330,
-          child: TabBarView(
-            children: [
-              ListView(
-                children: [
-                  DropdownButtonFormField<QuestBoardPalette>(
-                    initialValue: selectedPalette,
-                    decoration: const InputDecoration(
-                      labelText: 'Board palette',
-                    ),
-                    items: QuestBoardPalette.values
-                        .map(
-                          (palette) => DropdownMenuItem(
-                            value: palette,
-                            child: Text(palette.label),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: _saving
-                        ? null
-                        : (value) {
-                            if (value != null) {
-                              setState(() => selectedPalette = value);
-                            }
-                          },
+                if (palette != savedPalette) {
+                  await configurationService.setPalette(palette);
+                  savedPalette = palette;
+                }
+                if (!dialogContext.mounted) return;
+
+                Navigator.of(dialogContext).pop();
+
+                messenger.showSnackBar(
+                  const SnackBar(content: Text('Configuration updated successfully')),
+                );
+              } catch (error) {
+                if (!dialogContext.mounted) return;
+                setState(() => saving = false);
+
+                messenger.showSnackBar(
+                  SnackBar(
+                    content: Text(error.toString()),
                   ),
-                  const SizedBox(height: 16),
-                  _buildPalettePreview(),
+                );
+              }
+            }
+
+            return shad.AlertDialog(
+              title: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Configuration'),
+                  shad.TabList(
+                    index: tabIndex,
+                    onChanged: (value) => setState(() => tabIndex = value),
+                    children: [
+                      for (final label in const ['Main', 'Overlay'])
+                        shad.TabChildWidget(
+                          indexed: true,
+                          child: Expanded(
+                            child: shad.TabItem(child: Center(heightFactor: 1, child: Text(label))),
+                          ),
+                        ),
+                    ],
+                  ),
                 ],
               ),
-              SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Overlay shortcut',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+              content: SizedBox(
+                height: 330,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: IndexedStack(
+                    index: tabIndex,
+                    children: [
+                      ListView(
+                        children: [
+                          buildSelect<QuestBoardPalette>(
+                            label: 'Board palette',
+                            value: selectedPalette,
+                            items: QuestBoardPalette.values,
+                            itemLabel: (palette) => palette.label,
+                            onChanged: (value) => setState(() => selectedPalette = value),
+                          ),
+                          const SizedBox(height: 16),
+                          buildPalettePreview(),
+                        ],
                       ),
-                    ),
-
-                    const SizedBox(height: 8),
-
-                    const Text(
-                      'Choose the keyboard combination used to show QuestBoard.',
-                    ),
-
-                    const SizedBox(height: 20),
-
-                    Row(
-                      children: [
-                        Expanded(
-                          child: DropdownButtonFormField<HotKeyModifier>(
-                            initialValue: selectedModifier,
-                            decoration: const InputDecoration(
-                              labelText: 'Modifier key',
-                              border: OutlineInputBorder(),
+                      SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const Text(
+                              'Overlay shortcut',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
 
-                            items: modifiers.map((modifier) {
-                              return DropdownMenuItem(
-                                value: modifier,
-                                child: Text(modifier.name[0].toUpperCase() + modifier.name.substring(1),),
-                              );
-                            }).toList(),
+                            const SizedBox(height: 8),
 
-                            onChanged: (value) {
-                              if (value != null) {
-                                setState(() {
-                                  selectedModifier = value;
-                                });
-                              }
-                            },
-                          ),
-                        ),
-
-                        const SizedBox(height: 16),
-
-                        Expanded(
-                          child: DropdownButtonFormField<PhysicalKeyboardKey>(
-                            initialValue: selectedKey,
-                            decoration: const InputDecoration(
-                              labelText: 'Main key',
-                              border: OutlineInputBorder(),
+                            const Text(
+                              'Choose the keyboard combination used to show QuestBoard.',
                             ),
 
-                            items: keys.map((key) {
-                              return DropdownMenuItem(
-                                value: key,
-                                child: Text(key.keyLabel.isNotEmpty ? key.keyLabel.toUpperCase() : key.debugName ?? key.toString(),),
-                              );
-                            }).toList(),
-                            onChanged: (value) {
-                              if (value != null) {
-                                setState(() {
-                                  selectedKey = value;
-                                });
-                              }
-                            },
-                          ),
+                            const SizedBox(height: 20),
+
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: buildSelect<HotKeyModifier>(
+                                    label: 'Modifier key',
+                                    value: selectedModifier,
+                                    items: modifiers,
+                                    itemLabel: (modifier) => modifier.name[0].toUpperCase() + modifier.name.substring(1),
+                                    onChanged: (value) => setState(() => selectedModifier = value),
+                                  ),
+                                ),
+
+                                const SizedBox(width: 16),
+
+                                Transform.translate(
+                                  offset: const Offset(0, 10),
+                                  child: const Icon(shad.LucideIcons.plus, size: 16, ),
+                                ),
+
+
+
+                                const SizedBox(width: 16),
+
+                                Expanded(
+                                  child: buildSelect<PhysicalKeyboardKey>(
+                                    label: 'Main key',
+                                    value: selectedKey,
+                                    items: keys,
+                                    itemLabel: (key) => key.keyLabel.isNotEmpty ? key.keyLabel.toUpperCase() : key.debugName ?? key.toString(),
+                                    onChanged: (value) => setState(() => selectedKey = value),
+                                  ),
+                                ),
+                              ],
+                            ),
+
+                            const SizedBox(height: 8),
+
+                            Text(
+                              'Current selection: '
+                              '${selectedModifier.name[0].toUpperCase()}'
+                              '${selectedModifier.name.substring(1)} + '
+                              '${selectedKey.keyLabel.isNotEmpty
+                              ? selectedKey.keyLabel.toUpperCase()
+                              : selectedKey.debugName ?? selectedKey.toString()}',
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+
+                            const SizedBox(height: 12),
+
+                            shad.Divider(),
+
+                            const SizedBox(height: 12),
+
+                            shad.Basic(
+                              title: const Text('Always on top'),
+                              subtitle: const Text('Keep the overlay above other windows.'),
+                              trailing: Transform.translate(
+                                offset: const Offset(0, 12),
+                                child: shad.Switch(
+                                  value: isAlwaysOnTop,
+                                  onChanged: (value) => setState(() => isAlwaysOnTop = value),
+                                ),
+                              ),
+                            ),
+
+                            const SizedBox(height: 12),
+
+                            shad.Basic(
+                              theme: const shad.BasicTheme(
+                                padding: EdgeInsets.symmetric(vertical: 8),
+                              ),
+                              title: const Text('Enable notifications'),
+                              subtitle: const Text('Receive reminders for quests and tasks.'),
+                              trailing: Transform.translate(
+                                offset: const Offset(0, 12),
+                                child: shad.Switch(
+                                  value: isAlwaysOnTop,
+                                  onChanged: (value) => setState(() => notificationsEnabled = value),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    Text(
-                      'Current selection: '
-                      '${selectedModifier.name[0].toUpperCase()}'
-                      '${selectedModifier.name.substring(1)} + '
-                      '${selectedKey.keyLabel.isNotEmpty
-                      ? selectedKey.keyLabel.toUpperCase()
-                      : selectedKey.debugName ?? selectedKey.toString()}',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-
-                    CheckboxListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('Always on top'),
-                      subtitle: const Text(
-                        'Keep the overlay above other windows.',
                       ),
-                      value: isAlwaysOnTop,
-                      onChanged: (value) {
-                        if (value == null) return;
-                        setState(() {
-                          isAlwaysOnTop = value;
-                        });
-                      },
-                    ),
-
-                    CheckboxListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('Enable notifications'),
-                      subtitle: const Text('Receive reminders for quests and tasks.'),
-                      value: notificationsEnabled,
-                      onChanged: (value) {
-                        if (value == null) return;
-                        setState(() {
-                          notificationsEnabled = value;
-                        });
-                      },
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ],
-          ),
+
+              actions: [
+                shad.GhostButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  child: const Text('Cancel'),
+                ),
+
+                shad.PrimaryButton(
+                  onPressed: saving ? null : saveConfiguration,
+                  child: const Text('Save'),
+                ),
+              ],
+            );
+          },
         ),
-
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
-          ),
-
-          FilledButton(
-            onPressed: _saving ? null : saveConfiguration,
-            child: const Text('Save'),
-          ),
-        ],
       ),
-    );
-  }
+    ),
+  );
 }
