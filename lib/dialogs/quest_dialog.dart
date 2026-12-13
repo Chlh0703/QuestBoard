@@ -6,7 +6,7 @@ import '../models/quest_model.dart';
 import '../models/task_model.dart';
 import '../services/datetime_service.dart';
 
-import 'due_date_dialog.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shad;
 import 'task_dialog.dart';
 
 void showQuestDialog(
@@ -63,399 +63,329 @@ void showQuestDialog(
     builder: (dialogContext) {
       return StatefulBuilder(
         builder: (context, setState) {
-          return AlertDialog(
-            title: Text(
-              quest == null ? 'New Quest' : 'Edit Quest',
-            ),
+          const reminders = {
+            QuestModel.noReminder: 'No reminder',
+            0: 'At the deadline',
+            15: '15 minutes before',
+            30: '30 minutes before',
+            60: '1 hour before',
+            120: '2 hours before',
+            1440: '1 day before',
+          };
 
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+          final dialog = shad.AlertDialog(
+            title: Text(quest == null ? 'New Quest' : 'Edit Quest',
+                style: const TextStyle(fontSize: 20)),
+            content: SizedBox(
+              width: 720,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Title
-                  TextField(
-                    controller: titleController,
-                    decoration: const InputDecoration(
-                      labelText: 'Title',
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  // Classification
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Tooltip(
-                        message: 'Principal',
-                        child: ChoiceChip(
-                          label: const Text('P'),
-                          selected: classification == 1,
-                          onSelected: (_) {
-                            setState(() {
-                              classification = 1;
-                            });
-                          },
+                  Expanded(
+                    flex: 3,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              flex: 2,
+                              child: shad.FormField<String>(
+                                key: const shad.FormKey<String>('title'),
+                                label: const Text('Title'),
+                                child: shad.TextField(controller: titleController, autofocus: true),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: shad.FormField<String>(
+                                key: const shad.FormKey<String>('experience'),
+                                label: const Text('Experience'),
+                                child: shad.TextField(
+                                  controller: experienceController,
+                                  placeholder: const Text('1 - 1000'),
+                                  keyboardType: TextInputType.number,
+                                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-
-                      const SizedBox(width: 10),
-
-                      Tooltip(
-                        message: 'Secondary',
-                        child: ChoiceChip(
-                          label: const Text('S'),
-                          selected: classification == 2,
-                          onSelected: (_) {
-                            setState(() {
-                              classification = 2;
-                            });
-                          },
-                        ),
-                      ),
-
-                      const SizedBox(width: 10),
-
-                      Tooltip(
-                        message: 'Repetitive',
-                        child: ChoiceChip(
-                          label: const Text('R'),
-                          selected: classification == 3,
-                          onSelected: (_) {
-                            setState(() {
-                              classification = 3;
-                              dueDate = null;
-
-                              for (final task in tasks) {
-                                task.setDueDate(null);
-                              }
-                            });
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  // Tasks
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      'Tasks',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                  ),
-
-                  const SizedBox(height: 8),
-
-                  if (tasks.isNotEmpty)
-                    ...tasks.map(
-                          (task) {
-                        return ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          height: 40,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: 4,
                             children: [
-                              Text(task.title),
-
-                              if (task.dueDate != null)
-                                Text(
-                                  DateTimeService.formatDateTime(
-                                    task.dueDate!,
-                                  ),
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.grey,
+                              for (final (value, label) in const [(1, 'Principal'), (2, 'Secondary'), (3, 'Repetitive')])
+                                Expanded(
+                                  child: shad.Toggle(
+                                    value: classification == value,
+                                    style: const shad.ButtonStyle.outline(density: shad.ButtonDensity.compact),
+                                    onChanged: (selected) {
+                                      if (!selected) return;
+                                      setState(() {
+                                        classification = value;
+                                        if (classification == 3) {
+                                          dueDate = null;
+                                          for (final task in tasks) {
+                                            task.setDueDate(null);
+                                          }
+                                        }
+                                      });
+                                    },
+                                    child: Center(child: Text(label)),
                                   ),
                                 ),
                             ],
                           ),
-
-                          onTap: () {
-                            showTaskDialog(
-                              context,
-                              questClassification: classification,
-                              questDueDate: dueDate,
-                              task: task,
-                              onTaskEdited: (_) {
-                                setState(() {});
-                              },
-                            );
-                          },
-
-                          trailing: IconButton(
-                            icon: const Icon(Icons.delete),
-                            onPressed: () {
-                              setState(() {
-                                tasks.remove(task);
-                              });
-                            },
-                          ),
-                        );
-                      },
-                    ),
-
-                  // Add task
-                  TextButton.icon(
-                    onPressed: () {
-                      showTaskDialog(
-                        context,
-                        questClassification: classification,
-                        questDueDate: dueDate,
-                        onTaskCreated: (task) {
-                          setState(() {
-                            tasks.add(task);
-                          });
-                        },
-                      );
-                    },
-                    icon: const Icon(Icons.add),
-                    label: const Text('Add Task'),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  DropdownButtonFormField<int>(
-                    initialValue: reminderMinutesBefore,
-                    decoration: const InputDecoration(
-                      labelText: 'Reminder before task deadlines',
-                    ),
-                    items: const [
-                      DropdownMenuItem(
-                        value: QuestModel.noReminder,
-                        child: Text('No reminder'),
-                      ),
-                      DropdownMenuItem(
-                        value: 0,
-                        child: Text('At the deadline'),
-                      ),
-                      DropdownMenuItem(
-                        value: 15,
-                        child: Text('15 minutes before'),
-                      ),
-                      DropdownMenuItem(
-                        value: 30,
-                        child: Text('30 minutes before'),
-                      ),
-                      DropdownMenuItem(
-                        value: 60,
-                        child: Text('1 hour before'),
-                      ),
-                      DropdownMenuItem(
-                        value: 120,
-                        child: Text('2 hours before'),
-                      ),
-                      DropdownMenuItem(
-                        value: 1440,
-                        child: Text('1 day before'),
-                      ),
-                    ],
-                    onChanged: (value) {
-                      if (value == null) return;
-                      setState(() {
-                        reminderMinutesBefore = value;
-                      });
-                    },
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  // Experience
-                  TextField(
-                    controller: experienceController,
-                    decoration: const InputDecoration(
-                      labelText: 'Experience',
-                      hintText: '1 - 1000',
-                    ),
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                    ],
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  // Repetitive quest configuration
-                  if (classification == 3) ...[
-                    Row(
-                      children: [
-                        const Text('Repeat every:'),
-
-                        const SizedBox(width: 12),
-
-                        SizedBox(
-                          width: 60,
-                          child: TextField(
-                            controller: repeatIntervalController,
-                            keyboardType: TextInputType.number,
-                            inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
-                            ],
-                            textAlign: TextAlign.center,
-                            decoration: const InputDecoration(
-                              isDense: true,
-                            ),
-                            onChanged: (value) {
-                              final days = int.tryParse(value);
-
-                              if (days != null && days > 0) {
-                                setState(() {
-                                  dueDate = startDate.add(
-                                    Duration(days: days),
-                                  );
-                                });
-                              }
-                            },
-                          ),
                         ),
-
-                        const SizedBox(width: 8),
-
-                        const Text('Days'),
+                        const SizedBox(height: 12),
+                        const Text('Reminder before task deadlines'),
+                        const SizedBox(height: 4),
+                        shad.Select<int>(
+                          value: reminderMinutesBefore,
+                          itemBuilder: (_, value) => Text(reminders[value] ?? '$value minutes before'),
+                          popup: (_) => shad.SelectPopup(
+                            items: shad.SelectItemList(children: [
+                              for (final option in reminders.entries)
+                                shad.SelectItemButton(value: option.key, child: Text(option.value)),
+                            ]),
+                          ),
+                          onChanged: (value) {
+                            if (value != null) setState(() => reminderMinutesBefore = value);
+                          },
+                        ),
+                        const SizedBox(height: 12),
+                        if (classification == 3) ...[
+                          Row(
+                            children: [
+                              const Text('Repeat every:'),
+                              const SizedBox(width: 8),
+                              SizedBox(
+                                width: 68,
+                                child: shad.TextField(
+                                  controller: repeatIntervalController,
+                                  keyboardType: TextInputType.number,
+                                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                                  onChanged: (value) {
+                                    setState(() {
+                                      final days = int.tryParse(value);
+                                      if (days != null && days > 0) {
+                                        dueDate = startDate.add(Duration(days: days));
+                                      }
+                                    });
+                                  },
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              const Text('Days'),
+                            ],
+                          ),
+                          if (repeatIntervalController.text.isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            Row(children: [
+                              const Text('Until:'),
+                              const SizedBox(width: 8),
+                              Expanded(child: shad.DatePicker(
+                                mode: shad.PromptMode.popover,
+                                value: repeatEnd,
+                                stateBuilder: (day) => day.isBefore(DateTimeService.startOfDay(startDate)) ||
+                                        day.isAfter(DateTime(2100))
+                                    ? shad.DateState.disabled : shad.DateState.enabled,
+                                onChanged: (day) => setState(() => repeatEnd = day),
+                              )),
+                            ]),
+                          ],
+                        ] else ...[
+                          const Text('Due Date'),
+                          const SizedBox(height: 4),
+                          Row(children: [
+                            Expanded(
+                              flex: 3,
+                              child: shad.DatePicker(
+                                value: dueDate,
+                                mode: shad.PromptMode.popover,
+                                stateBuilder: (day) {
+                                  final today = DateTimeService.startOfDay(DateTime.now());
+                                  return day.isBefore(today) || day.isAfter(DateTime(today.year + 10))
+                                      ? shad.DateState.disabled : shad.DateState.enabled;
+                                },
+                                onChanged: (day) {
+                                  setState(() {
+                                    final time = dueDate;
+                                    dueDate = day == null ? null : time == null
+                                        ? DateTimeService.endOfDay(day)
+                                        : DateTime(day.year, day.month, day.day, time.hour, time.minute);
+                                  });
+                                },
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              flex: 2,
+                              child: shad.TimePicker(
+                                value: dueDate == null ? null : shad.TimeOfDay.fromDateTime(dueDate!),
+                                mode: shad.PromptMode.popover,
+                                placeholder: const Text('Time'),
+                                enabled: dueDate != null,
+                                onChanged: (time) {
+                                  final day = dueDate;
+                                  if (day == null || time == null) return;
+                                  setState(() => dueDate = DateTime(day.year, day.month, day.day, time.hour, time.minute));
+                                },
+                              ),
+                            ),
+                            if (dueDate != null)
+                              IconButton(
+                                tooltip: 'Remove deadline',
+                                icon: const Icon(shad.LucideIcons.x),
+                                onPressed: () => setState(() => dueDate = null),
+                              ),
+                          ]),
+                        ],
                       ],
                     ),
-
-                    if (repeatIntervalController.text.isNotEmpty) ...[
-                      const SizedBox(height: 12),
-
-                      Row(
-                        children: [
-                          const Text('Until:'),
-
-                          const SizedBox(width: 12),
-
-                          TextButton(
-                            onPressed: () async {
-                              final selectedDate = await showDatePicker(
-                                context: context,
-                                initialDate: repeatEnd ?? startDate,
-                                firstDate: startDate,
-                                lastDate: DateTime(2100),
-                              );
-
-                              if (selectedDate != null) {
-                                setState(() {
-                                  repeatEnd = selectedDate;
-                                });
-                              }
-                            },
-                            child: Text(
-                              repeatEnd != null
-                                  ? DateTimeService.formatDateTime(
-                                repeatEnd!,
-                              )
-                                  : 'Select date',
+                  ),
+                  const SizedBox(width: 24),
+                  Expanded(
+                    flex: 2,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text('Tasks'),
+                        const SizedBox(height: 8),
+                        if (tasks.isNotEmpty)
+                          ConstrainedBox(
+                            constraints: BoxConstraints(maxHeight:
+                                (MediaQuery.sizeOf(context).height - 240).clamp(64.0, 290.0)),
+                            child: Material(
+                              type: MaterialType.transparency,
+                              child: ListView.builder(
+                                shrinkWrap: true,
+                                itemCount: tasks.length,
+                                itemBuilder: (context, index) {
+                                  final task = tasks[index];
+                                  return ListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    title: Text(task.title),
+                                    subtitle: task.dueDate == null ? null
+                                        : Text(DateTimeService.formatDateTime(task.dueDate!)),
+                                    trailing: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        IconButton(
+                                          tooltip: 'Edit task',
+                                          icon: const Icon(shad.LucideIcons.pencil),
+                                          onPressed: () => showTaskDialog(
+                                            context,
+                                            questClassification: classification,
+                                            questDueDate: dueDate,
+                                            task: task,
+                                            onTaskEdited: (_) => setState(() {}),
+                                          ),
+                                        ),
+                                        Tooltip(
+                                          message: 'Delete task',
+                                          child: shad.IconButton.destructive(
+                                            icon: const Icon(shad.LucideIcons.trash2),
+                                            onPressed: () => setState(() => tasks.remove(task)),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
                             ),
                           ),
-                        ],
-                      ),
-                    ],
-                  ] else ...[
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        'Due Date',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                    ),
-
-                    const SizedBox(height: 8),
-
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        onPressed: () async {
-                          final selectedDate = await selectDueDate(
+                        shad.OutlineButton(
+                          leading: const Icon(shad.LucideIcons.plus),
+                          onPressed: () => showTaskDialog(
                             context,
-                            dueDate,
-                          );
-
-                          setState(() {
-                            dueDate = selectedDate;
-                          });
-                        },
-                        icon: const Icon(Icons.calendar_today),
-                        label: Text(
-                          dueDate == null
-                              ? 'No deadline'
-                              : DateTimeService.formatDateTime(dueDate!),
+                            questClassification: classification,
+                            questDueDate: dueDate,
+                            onTaskCreated: (task) => setState(() => tasks.add(task)),
+                          ),
+                          child: const Text('Add Task'),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
+                  ),
                 ],
               ),
             ),
-
             actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(dialogContext);
-                },
+              shad.GhostButton(
+                onPressed: () => Navigator.pop(dialogContext),
                 child: const Text('Cancel'),
               ),
-
-              ElevatedButton(
-                onPressed: () {
-                  final experience =
-                      int.tryParse(experienceController.text) ?? 0;
-
-                  if (experience < 1 || experience > 1000) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'Experience must be between 1 and 1000.',
-                        ),
-                      ),
-                    );
-                    return;
-                  }
-
-                  if (titleController.text.trim().isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Title cannot be empty.'),
-                      ),
-                    );
-                    return;
-                  }
-
-                  // Create quest
-                  if (quest == null) {
-                    questController.addQuest(
-                      QuestModel(
-                        title: titleController.text.trim(),
-                        experienceReward: experience,
-                        classification: classification,
-                        tasks: tasks,
-                        dueDate: dueDate,
-                        startDate: startDate,
-                        repeatEnd: repeatEnd,
-                        reminderMinutesBefore: reminderMinutesBefore,
-                      ),
-                    );
-                  } else {
-                    // Edit quest
-                    questController.updateQuest(
-                      quest.id,
-                      newTitle: titleController.text.trim(),
-                      newExpReward: experience,
-                      newClassification: classification,
-                      newTasks: tasks,
-                      newDueDate: dueDate,
-                      newRepeatEnd: repeatEnd,
-                      newReminderMinutesBefore: reminderMinutesBefore,
-                    );
-                  }
-
-                  Navigator.pop(dialogContext);
-                },
-                child: Text(
-                  quest == null ? 'Create' : 'Save',
-                ),
-              ),
+              shad.SubmitButton(child: Text(quest == null ? 'Create' : 'Save')),
             ],
+          );
+
+          return shad.Form(
+            onSubmit: (_, _) {
+              final experience =
+                  int.tryParse(experienceController.text) ?? 0;
+
+              if (experience < 1 || experience > 1000) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Experience must be between 1 and 1000.',
+                    ),
+                  ),
+                );
+                return;
+              }
+
+              if (titleController.text.trim().isEmpty) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Title cannot be empty.'),
+                  ),
+                );
+                return;
+              }
+
+              // Create quest
+              if (quest == null) {
+                questController.addQuest(
+                  QuestModel(
+                    title: titleController.text.trim(),
+                    experienceReward: experience,
+                    classification: classification,
+                    tasks: tasks,
+                    dueDate: dueDate,
+                    startDate: startDate,
+                    repeatEnd: repeatEnd,
+                    reminderMinutesBefore: reminderMinutesBefore,
+                  ),
+                );
+              } else {
+                // Edit quest
+                questController.updateQuest(
+                  quest.id,
+                  newTitle: titleController.text.trim(),
+                  newExpReward: experience,
+                  newClassification: classification,
+                  newTasks: tasks,
+                  newDueDate: dueDate,
+                  newRepeatEnd: repeatEnd,
+                  newReminderMinutesBefore: reminderMinutesBefore,
+                );
+              }
+
+              Navigator.pop(dialogContext);
+            },
+            child: Center(
+              child: Padding(padding: const EdgeInsets.all(16), child: dialog),
+            ),
           );
         },
       );
