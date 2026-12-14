@@ -39,10 +39,13 @@ Future<void> runMainWindow() async {
   // For some test reasons...
   // await storageService.clearDatabase();
 
-  final gameService = GameService(storageService);
+  final playerService = PlayerService();
+  await playerService.initialize();
+
+  final gameService = GameService(storageService, playerService.statistics);
   await gameService.initialize();
   // Just wanted to play xD
-  gameService.addEnergy(100000);
+  // gameService.addEnergy(100000);
 
   final questRepository = HiveQuestRepository(storageService);
 
@@ -53,9 +56,6 @@ Future<void> runMainWindow() async {
   HotkeyService.modifierKey = HotkeyService.modifierFromName(configuration.hotkeyModifier);
   HotkeyService.mainKey = HotkeyService.keyFromDebugName(configuration.hotkeyMainKey);
   QuestService.initializeNotificationsEnabled(configuration.notificationsEnabled,);
-
-  final playerService = PlayerService();
-  await playerService.initialize();
 
   final playerAchievements = PlayerAchievements(statistics: playerService.statistics,);
   await playerAchievements.initialize();
@@ -77,7 +77,12 @@ Future<void> runMainWindow() async {
 
   final questController = QuestController(questService);
 
-  await HotkeyService.initialize(showOverlay: WindowService.showOverlay);
+  await HotkeyService.initialize(showOverlay: () async {
+    if (await WindowService.showOverlay()) {
+      playerService.statistics.overlayShows++;
+      await storageService.saveStatistics(playerService.statistics);
+    }
+  });
 
   await WindowService.setupMainWindow();
   await WindowService.initializeMainReceiver(questController);

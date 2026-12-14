@@ -34,15 +34,34 @@ class PlayerService extends ChangeNotifier {
   }
 
   Future<void> addExperience(int amount) async {
-    _player?.addExperience(amount);
-    _playerStatistics?.totalExperienceEarned += amount;
+    final previousHealth = player.currentHealth;
+    final previousExperience = player.totalExperience;
+    player.addExperience(amount);
+    final gained = player.totalExperience - previousExperience;
+    if (gained >= 0) {
+      statistics.totalExperienceEarned += gained;
+    } else {
+      statistics.experienceLost -= gained;
+    }
+    statistics.healthRecovered += player.currentHealth - previousHealth;
     await saveAndSync();
     notifyListeners();
   }
 
   Future<bool> takeDamage(int amount) async {
+    final previousHealth = player.currentHealth;
+    final previousExperience = player.totalExperience;
     final defeated = player.addHp(-amount);
-    await _storage.savePlayer(player);
+    if (defeated) {
+      statistics.healthLost += previousHealth;
+      statistics.healthRecovered += player.currentHealth;
+      statistics.experienceLost += previousExperience;
+    } else if (player.currentHealth < previousHealth) {
+      statistics.healthLost += previousHealth - player.currentHealth;
+    } else {
+      statistics.healthRecovered += player.currentHealth - previousHealth;
+    }
+    await saveAndSync();
     notifyListeners();
     return defeated;
   }

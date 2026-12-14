@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import '../models/game_model.dart';
+import '../models/player_statistics.dart';
 import 'storage_service.dart';
 
 class GameService extends ChangeNotifier {
@@ -16,7 +17,9 @@ class GameService extends ChangeNotifier {
 
   bool _initialized = false;
 
-  GameService(this._storage);
+  final PlayerStatistics _statistics;
+
+  GameService(this._storage, this._statistics);
 
   int get levelNumber => _game.levelNumber;
   int get seriesNumber => ((_game.levelNumber - 1) ~/ 15) + 1;
@@ -39,6 +42,10 @@ class GameService extends ChangeNotifier {
     } else {
       _game = savedGame;
     }
+    if (_statistics.energySpent != _game.energyUsed) {
+      _statistics.energySpent = _game.energyUsed;
+      await _storage.saveStatistics(_statistics);
+    }
     _initialized = true;
     notifyListeners();
   }
@@ -57,8 +64,11 @@ class GameService extends ChangeNotifier {
     );
     _game.useEnergy();
     _game.clicksUsed++;
+    _statistics.energySpent = _game.energyUsed;
+    if (isSolved) _statistics.levelsSolved++;
     notifyListeners();
     await _storage.saveGame(_game);
+    await _storage.saveStatistics(_statistics);
   }
 
   Future<void> addEnergy(int amount) async {

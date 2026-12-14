@@ -297,7 +297,7 @@ void showQuestDialog(
                                           ),
                                         ),
 
-                                        const shad.SizedBox(width: 8,)
+                                        const shad.SizedBox(width: 12,)
                                       ],
                                     ),
                                   );

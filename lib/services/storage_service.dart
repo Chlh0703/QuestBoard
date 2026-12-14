@@ -38,9 +38,29 @@ class StorageService {
     await Hive.openBox<PlayerModel>(playerBoxName);
     await Hive.openBox<QuestModel>(archivedQuestBoxName);
     await Hive.openBox<PlayerStatistics>(statisticsBoxName);
+    await _migrateDailyQuestCounts();
     await Hive.openBox(achievementBoxName);
     await Hive.openBox<ConfigurationModel>(configurationBoxName);
     await Hive.openBox<GameModel>(gameBoxName);
+  }
+
+  Future<void> _migrateDailyQuestCounts() async {
+    const oldBoxName = 'daily_quests_created';
+    if (!await Hive.boxExists(oldBoxName)) return;
+
+    final daily = await Hive.openBox<Map>(oldBoxName);
+    final totals = [0, 0, 0];
+    for (final counts in daily.values) {
+      for (var index = 0; index < totals.length; index++) {
+        totals[index] += (counts[index + 1] as int?) ?? 0;
+      }
+    }
+    final statistics = await loadStatistics() ?? PlayerStatistics(
+      questsCreated: totals.reduce((a, b) => a + b),
+    );
+    statistics.createdQuestsByType = totals;
+    await saveStatistics(statistics);
+    await daily.deleteFromDisk();
   }
 
   Future<List<QuestModel>> loadQuests() async {

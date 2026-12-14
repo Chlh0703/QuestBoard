@@ -28,6 +28,14 @@ class PlayerModel extends HiveObject {
     return 100 + (currentLevel - 1) * 50;
   }
 
+  int get totalExperience {
+    var total = experience;
+    for (var previous = 1; previous < level; previous++) {
+      total += experienceRequiredForNextLevel(previous);
+    }
+    return total;
+  }
+
   void addMaxHp(int amount){
     maxHealth += amount;
   }

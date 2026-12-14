@@ -61,8 +61,8 @@ class WindowService implements QuestOverlayNotifier {
     _overlayWindow = await WindowController.create(const WindowConfiguration(arguments: '{"window":"overlay"}', hiddenAtLaunch: false,),);
   }
 
-  static Future<void> showOverlay() async {
-    await _overlayWindow?.invokeMethod("showOverlay", PaletteService.palette.name);
+  static Future<bool> showOverlay() async {
+    return await _overlayWindow?.invokeMethod<bool>("showOverlay", PaletteService.palette.name) ?? false;
   }
 
   static Future<void> syncOverlayPalette() async {
@@ -86,7 +86,7 @@ class WindowService implements QuestOverlayNotifier {
             await windowManager.focus();
             break;
           case "toggleTask":
-            await questController.completeTask(call.arguments["questId"], call.arguments["taskId"], decrease: call.arguments["decrease"] == true);
+            await questController.completeTask(call.arguments["questId"], call.arguments["taskId"], fromOverlay: true, decrease: call.arguments["decrease"] == true);
             break;
           default:
             return null;
@@ -106,8 +106,9 @@ class WindowService implements QuestOverlayNotifier {
             break;
           case "showOverlay":
             PaletteService.initialize(call.arguments as String);
-            overlayController.show();
-            break;
+            if (overlayController.visible) return false;
+            await overlayController.show();
+            return true;
           case "hideOverlay":
             overlayController.hide();
             break;

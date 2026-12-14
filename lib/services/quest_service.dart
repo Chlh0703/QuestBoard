@@ -130,7 +130,8 @@ class QuestService extends ChangeNotifier {
 
   Future<void> addQuest(QuestModel quest) async {
     _quests.add(quest);
-    _playerService.statistics.questsCreated++;
+    _playerService.statistics.tasksCompletedMain += quest.tasks.where((task) => task.completed).length;
+    _playerService.statistics.registerQuestCreated(quest.classification);
     await _saveAndSync();
     await _notificationScheduler.syncQuest(quest, currentQuests: _quests);
   }
@@ -176,6 +177,7 @@ class QuestService extends ChangeNotifier {
     List<TaskModel>? newTasks,
     String? taskId,
     bool decrease = false,
+    bool fromOverlay = false,
   }) async {
     final quest = _quests.cast<QuestModel?>().firstWhere(
       (q) => q?.id == questId,
@@ -215,10 +217,23 @@ class QuestService extends ChangeNotifier {
     // Tasks
     if (newTasks != null) {
       // Reemplazar toda la lista
+      final previouslyCompleted = quest.tasks.where((t) => t.completed).map((t) => t.id).toSet();
+      _playerService.statistics.tasksCompletedMain += newTasks
+          .where((t) => t.completed && !previouslyCompleted.contains(t.id)).length;
       quest.setTasks(newTasks);
     } else if (taskId != null) {
       // Modificar una Task concreta
+      final task = quest.tasks.where((t) => t.id == taskId).firstOrNull;
+      if (task == null) return;
+      final wasCompleted = task.completed;
       final completionChanged = quest.taskTapped(taskId, decrease: decrease);
+      if (!wasCompleted && task.completed) {
+        if (fromOverlay) {
+          _playerService.statistics.tasksCompletedOverlay++;
+        } else {
+          _playerService.statistics.tasksCompletedMain++;
+        }
+      }
 
       if (completionChanged) {
         if (quest.completed) {
