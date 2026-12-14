@@ -189,7 +189,7 @@ void showTaskDialog(
             ),
 
             actions: [
-              TextButton(
+              shad.TextButton(
                 onPressed: () {
                   Navigator.pop(dialogContext);
                 },

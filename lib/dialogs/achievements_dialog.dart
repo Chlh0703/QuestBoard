@@ -91,7 +91,7 @@ void showAchievementsDialog(
               ),
 
               actions: [
-                TextButton(
+                shad.Button.ghost(
                   onPressed: () => Navigator.pop(dialogContext),
                   child: const Text('Close'),
                 ),

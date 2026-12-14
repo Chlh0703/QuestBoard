@@ -10,6 +10,7 @@ import '../models/quest_model.dart';
 import '../models/task_model.dart';
 import '../services/overlay_quest_service.dart';
 import '../services/window_service.dart';
+import '../services/palette_service.dart';
 import '../widgets/overlay_quest_list.dart';
 
 
@@ -89,7 +90,7 @@ class _QuestOverlayState extends State<QuestOverlay> {
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: widget.overlayQuestService,
+      animation: Listenable.merge([widget.overlayQuestService, PaletteService.changes]),
       builder: (context, child) {
         final board = Scaffold(
           backgroundColor: Colors.transparent,
@@ -100,7 +101,7 @@ class _QuestOverlayState extends State<QuestOverlay> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: widget.overlayController.visible
-                      ? Colors.grey.withValues(alpha: 0.55)
+                      ? Color.lerp(PaletteService.palette.board, Colors.black12, 0.15)!.withValues(alpha: 0.55)
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -144,7 +145,7 @@ class _QuestOverlayState extends State<QuestOverlay> {
                             child: Text('Open QuestBoard'),
                           ),
                           child: shad.IconButton.ghost(
-                            icon: const Icon(shad.LucideIcons.house, size: 20),
+                            icon: const Icon(shad.LucideIcons.house, size: 20, color: Colors.white70),
                             onPressed: () {
                               WindowService.sendToMain("showMainWindow", null);
                             },

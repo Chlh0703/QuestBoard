@@ -296,6 +296,8 @@ void showQuestDialog(
                                             onPressed: () => setState(() => tasks.remove(task)),
                                           ),
                                         ),
+
+                                        const shad.SizedBox(width: 8,)
                                       ],
                                     ),
                                   );
@@ -320,7 +322,7 @@ void showQuestDialog(
               ),
             ),
             actions: [
-              shad.GhostButton(
+              shad.TextButton(
                 onPressed: () => Navigator.pop(dialogContext),
                 child: const Text('Cancel'),
               ),

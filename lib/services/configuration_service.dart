@@ -6,6 +6,7 @@ import 'package:quest_board/models/configuration_model.dart';
 
 import '../theme/quest_board_palette.dart';
 import 'palette_service.dart';
+import 'window_service.dart';
 import 'hotkey_service.dart';
 import 'storage_service.dart';
 
@@ -27,6 +28,7 @@ class ConfigurationService {
   Future<void> setPalette(QuestBoardPalette palette) async {
     await _updateConfiguration((configuration) => configuration.paletteId = palette.name);
     PaletteService.applyPalette(palette);
+    await WindowService.syncOverlayPalette();
   }
 
   Future<void> updateHotkey({

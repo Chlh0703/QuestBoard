@@ -7,6 +7,7 @@ import 'package:window_manager/window_manager.dart';
 import '../models/quest_model.dart';
 import '../controllers/overlay_controller.dart';
 import 'overlay_quest_service.dart';
+import 'palette_service.dart';
 
 class MainWindowListener extends WindowListener{
   @override
@@ -61,7 +62,11 @@ class WindowService implements QuestOverlayNotifier {
   }
 
   static Future<void> showOverlay() async {
-    await _overlayWindow?.invokeMethod("showOverlay",);
+    await _overlayWindow?.invokeMethod("showOverlay", PaletteService.palette.name);
+  }
+
+  static Future<void> syncOverlayPalette() async {
+    await _overlayWindow?.invokeMethod('paletteChanged', PaletteService.palette.name);
   }
 
   static Future<void> hideOverlay() async {
@@ -96,7 +101,11 @@ class WindowService implements QuestOverlayNotifier {
     await controller.setWindowMethodHandler(
           (MethodCall call) async {
         switch (call.method) {
+          case 'paletteChanged':
+            PaletteService.initialize(call.arguments as String);
+            break;
           case "showOverlay":
+            PaletteService.initialize(call.arguments as String);
             overlayController.show();
             break;
           case "hideOverlay":

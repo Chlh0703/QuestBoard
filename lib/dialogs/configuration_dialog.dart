@@ -287,7 +287,7 @@ void showConfigurationDialog(BuildContext context) {
               ),
 
               actions: [
-                shad.GhostButton(
+                shad.TextButton(
                   onPressed: () => Navigator.of(dialogContext).pop(),
                   child: const Text('Cancel'),
                 ),
