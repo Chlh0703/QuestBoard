@@ -89,7 +89,7 @@ class QuestList extends StatelessWidget {
 
         Expanded(
           child: ListView.builder(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: 16, top: 16),
             itemCount: quests.length,
             itemBuilder: (context, index) {
               final quest = quests[index];

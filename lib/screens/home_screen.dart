@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shad;
 import '../theme/quest_board_palette.dart';
 import 'package:quest_board/services/player_service.dart';
 
@@ -37,14 +38,17 @@ class HomeScreen extends StatelessWidget {
         return Scaffold(
           backgroundColor: BoardAppearance.maybeOf(context)?.board ?? QuestBoardPalette.brown.board,
 
-          floatingActionButton: FloatingActionButton(
-            onPressed: () {
-              showQuestDialog(
-                context,
-                questController: questController,
-              );
-            },
-            child: const Icon(Icons.add),
+          floatingActionButton: Tooltip(
+            message: 'New quest',
+            child: shad.IconButton.primary(
+              icon: const Icon(shad.LucideIcons.plus, size: 42,),
+              onPressed: () {
+                showQuestDialog(
+                  context,
+                  questController: questController,
+                );
+              },
+            ),
           ),
 
           body: Row(
@@ -66,59 +70,66 @@ class HomeScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
 
-                          IconButton(
-                            tooltip: 'Lights On game',
-                            icon: const Icon(Icons.extension_outlined),
-                            onPressed: () async {
-                              final shouldStart =
-                              await showGameMainMenuDialog(context);
-                              if (shouldStart != true || !context.mounted) {
-                                return;
-                              }
-                              await showGameDialog(
-                                context,
-                                gameService: gameService,
-                              );
-                            },
-                            iconSize: 28,
-                            style: IconButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: Colors.grey.shade700,
-                              fixedSize: const Size(56, 56),
+                          shad.Tooltip(
+                            tooltip: const shad.TooltipContainer(
+                                child: Text('Lights On game'),
+                            ).call,
+                            child: shad.IconButton.primary(
+                              density: shad.ButtonDensity.icon,
+                              icon: const Icon(
+                                shad.LucideIcons.puzzle,
+                                color: Colors.grey,
+                                size: 34,
+                              ),
+                              onPressed: () async {
+                                final shouldStart =
+                                await showGameMainMenuDialog(context);
+                                if (shouldStart != true || !context.mounted) {
+                                  return;
+                                }
+                                await showGameDialog(
+                                  context,
+                                  gameService: gameService,
+                                );
+                              },
                             ),
                           ),
 
                           const SizedBox(width: 14),
 
-                          // Statistics
-                          IconButton(
-                            tooltip: 'Statistics',
-                            onPressed: () {
-                              showStatisticsDialog(context, playerService: playerService,);
-                            },
-                            icon: const Icon(Icons.bar_chart),
-                            iconSize: 28,
-                            style: IconButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: Colors.black87,
-                              fixedSize: const Size(56, 56),
+                          shad.Tooltip(
+                            tooltip: const shad.TooltipContainer(
+                              child: Text('Statistics'),
+                            ).call,
+                            child: shad.IconButton.primary(
+                              density: shad.ButtonDensity.icon,
+                              icon: const Icon(
+                                shad.LucideIcons.chartColumn,
+                                color: Colors.black,
+                                size: 34,
+                              ),
+                              onPressed: () {
+                                showStatisticsDialog(context, playerService: playerService,);
+                              },
                             ),
                           ),
 
                           const SizedBox(width: 14),
 
-                          // Achievements
-                          IconButton(
-                            tooltip: 'Achievements',
-                            onPressed: () {
-                              showAchievementsDialog(context, playerAchievements: playerAchievements,);
-                            },
-                            icon: const Icon(Icons.emoji_events_outlined),
-                            iconSize: 28,
-                            style: IconButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: Colors.amber.shade800,
-                              fixedSize: const Size(56, 56),
+                          shad.Tooltip(
+                            tooltip: const shad.TooltipContainer(
+                              child: Text('Achievements'),
+                            ).call,
+                            child: shad.IconButton.primary(
+                              density: shad.ButtonDensity.icon,
+                              icon: const Icon(
+                                shad.LucideIcons.trophy,
+                                color: Colors.amber,
+                                size: 34,
+                              ),
+                              onPressed: () {
+                                showAchievementsDialog(context, playerAchievements: playerAchievements,);
+                              },
                             ),
                           ),
                         ],
@@ -149,22 +160,32 @@ class HomeScreen extends StatelessWidget {
 
                           const SizedBox(width: 12),
 
-                          IconButton(
-                            tooltip: 'Archived quests',
-                            icon: const Icon(Icons.archive_outlined),
-                            onPressed: () {
-                              showArchivedQuestsDialog(context, questController: questController);
-                            },
+                          shad.Tooltip(
+                            tooltip: const shad.TooltipContainer(
+                              child: Text('Archived Quests'),
+                            ).call,
+                            child: shad.IconButton.ghost(
+                              density: shad.ButtonDensity.icon,
+                              icon: const Icon(shad.LucideIcons.archive,),
+                              onPressed: () {
+                                showArchivedQuestsDialog(context, questController: questController);
+                              },
+                            ),
                           ),
 
                           const SizedBox(width: 4),
 
-                          IconButton(
-                            tooltip: 'Settings',
-                            onPressed: () {
-                              showConfigurationDialog(context);
-                            },
-                            icon: const Icon(Icons.settings),
+                          shad.Tooltip(
+                            tooltip: const shad.TooltipContainer(
+                              child: Text('Settings'),
+                            ).call,
+                            child: shad.IconButton.ghost(
+                              density: shad.ButtonDensity.icon,
+                              icon: const Icon(shad.LucideIcons.settings,),
+                              onPressed: () {
+                                showConfigurationDialog(context);
+                              },
+                            ),
                           ),
                         ],
                       ),

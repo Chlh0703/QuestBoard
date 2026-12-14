@@ -139,7 +139,8 @@ void showConfigurationDialog(BuildContext context) {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Configuration'),
+                  const Text('Configuration', style: TextStyle(fontSize: 20)),
+                  const SizedBox(height: 8),
                   shad.TabList(
                     index: tabIndex,
                     onChanged: (value) => setState(() => tabIndex = value),
