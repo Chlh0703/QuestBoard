@@ -266,7 +266,8 @@ void showQuestDialog(
                             child: Material(
                               type: MaterialType.transparency,
                               child: ListView.builder(
-                                shrinkWrap: true,
+                                // Keep short lists compact; longer lists use the bounded viewport.
+                                shrinkWrap: tasks.length <= 3,
                                 itemCount: tasks.length,
                                 itemBuilder: (context, index) {
                                   final task = tasks[index];

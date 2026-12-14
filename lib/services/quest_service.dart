@@ -63,8 +63,7 @@ class QuestService extends ChangeNotifier {
 
   Future<void> initialize() async {
     await loadQuests();
-    int totalQuests = _playerService.statistics.completedQuestsByType.fold(0, (sum, value) => sum + value);
-    if (totalQuests == 0) {
+    if (_quests.isEmpty && _archivedQuests.isEmpty && _playerService.statistics.questsCreated == 0) {
       _quests.add(createTutorialQuest());
       await _questRepository.saveAllQuests(_quests);
     }
