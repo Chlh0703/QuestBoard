@@ -1,78 +1,123 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:window_manager/window_manager.dart';
+import 'package:desktop_multi_window/desktop_multi_window.dart';
+import 'package:quest_board/controllers/quest_controller.dart';
+import 'package:quest_board/repositories/hive_quest_repository.dart';
+import 'package:quest_board/services/notification_service.dart';
+import 'package:quest_board/services/overlay_quest_service.dart';
+import 'package:quest_board/services/player_achievements.dart';
+import 'package:quest_board/services/player_service.dart';
+import 'package:quest_board/services/quest_notification_scheduler.dart';
+import 'package:quest_board/services/storage_service.dart';
+import 'package:quest_board/services/game_service.dart';
 
-import 'models/quest.dart';
-import 'screens/quest_overlay.dart';
+import 'services/palette_service.dart';
+import 'services/quest_service.dart';
+import 'services/configuration_service.dart';
+import 'controllers/overlay_controller.dart';
+import 'services/window_service.dart';
 import 'services/hotkey_service.dart';
-import 'services/overlay_controller.dart';
+import 'apps/quest_board_app.dart';
+import 'apps/overlay_app.dart';
 
-final overlayController = OverlayController();
-
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await windowManager.ensureInitialized();
-  await HotkeyService.initialize(
-    showOverlay: () { // Definir que showOverlay será X funcion
-      overlayController.show();
-    },
-  );
+  final windowController = await WindowController.fromCurrentEngine();
+  final isOverlay = windowController.arguments.contains("overlay");
 
-  const windowOptions = WindowOptions(
-    size: Size(350, 600),
-    center: true,
-    title: "QuestBoard",
-    alwaysOnTop: true,
-    backgroundColor: Colors.transparent,
-  );
+  if (isOverlay) {
+    await runOverlayWindow();
+  } else {
+    await runMainWindow();
+  }
+}
 
-  await windowManager.waitUntilReadyToShow(
-    windowOptions,
-        () async {
-      await windowManager.setAsFrameless();
-      await windowManager.show();
-      await windowManager.focus();
-    },
+Future<void> runMainWindow() async {
+  final storageService = StorageService();
+  await storageService.initialize();
+  // For some test reasons...
+  // await storageService.clearDatabase();
+
+  final playerService = PlayerService();
+  await playerService.initialize();
+
+  final gameService = GameService(storageService, playerService.statistics);
+  await gameService.initialize();
+  // Just wanted to play xD
+  // gameService.addEnergy(100000);
+
+  final questRepository = HiveQuestRepository(storageService);
+
+  final configurationService = ConfigurationService(storageService);
+  final configuration = await configurationService.loadConfiguration();
+
+  PaletteService.initialize(configuration.paletteId);
+  HotkeyService.modifierKey = HotkeyService.modifierFromName(configuration.hotkeyModifier);
+  HotkeyService.mainKey = HotkeyService.keyFromDebugName(configuration.hotkeyMainKey);
+  QuestService.initializeNotificationsEnabled(configuration.notificationsEnabled,);
+
+  final playerAchievements = PlayerAchievements(statistics: playerService.statistics,);
+  await playerAchievements.initialize();
+
+  final notificationService = NotificationService();
+  await notificationService.initialize();
+
+  final notificationScheduler = QuestNotificationScheduler(notificationService);
+
+  final questService = QuestService(
+    playerService,
+    playerAchievements,
+    gameService: gameService,
+    overlayNotifier: WindowService(),
+    questRepository: questRepository,
+    notificationScheduler: notificationScheduler,
   );
+  await questService.initialize();
+
+  final questController = QuestController(questService);
+
+  await HotkeyService.initialize(showOverlay: () async {
+    if (await WindowService.showOverlay()) {
+      playerService.statistics.overlayShows++;
+      await storageService.saveStatistics(playerService.statistics);
+    }
+  });
+
+  await WindowService.setupMainWindow();
+  await WindowService.initializeMainReceiver(questController);
+  await WindowService.createOverlayWindow();
+  await OverlayController.setAlwaysOnTop(configuration.alwaysOnTop);
 
   runApp(
     QuestBoardApp(
-      quests: [
-        Quest(
-          title: "Acabar Benchmark",
-          description: "Ya va siendo hora",
-          completed: false,
-        ),
-        Quest(
-          title: "Crear Overlay",
-          description: "Que es un overlay???",
-          completed: true,
-        ),
-        Quest(
-          title: "Configurar Flutter",
-          description: ":)))",
-          completed: true,
-        ),
-      ],
+      questController: questController,
+      playerService: playerService,
+      playerAchievements: playerAchievements,
+      gameService: gameService,
     ),
   );
 }
 
-class QuestBoardApp extends StatelessWidget {
-  final List<Quest> quests;
+Future<void> runOverlayWindow() async {
+  await windowManager.ensureInitialized();
+  await windowManager.setAsFrameless();
+  await windowManager.setResizable(true);
+  await windowManager.setMinimumSize(const Size(255, 223));
+  await windowManager.setSize(const Size(400, 350));
+  await windowManager.setBackgroundColor(Colors.transparent);
 
-  const QuestBoardApp({
-    super.key,
-    required this.quests,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: QuestOverlay(
-        quests: quests,
-      ),
-    );
-  }
+  final overlayController = OverlayController();
+  final overlayQuestService = OverlayQuestService([]);
+  await WindowService.initializeOverlayReceiver(
+    overlayController,
+    overlayQuestService,
+  );
+  await WindowService.sendToMain('overlayReady', null);
+  runApp(
+    OverlayApp(
+      overlayQuestService: overlayQuestService,
+      overlayController: overlayController,
+    ),
+  );
 }

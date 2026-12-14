@@ -1,45 +1,206 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
 
-import '../models/quest.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import '../theme/quest_board_palette.dart';
+import 'package:quest_board/services/datetime_service.dart';
+import 'package:quest_board/widgets/task_list.dart';
 
-class QuestCard extends StatelessWidget { // La gracia de stateless esque aqui no se guardan datos, si se guardaran seria stateful
-  final VoidCallback onTap;
-  final Quest quest;
+import '../models/quest_model.dart';
+import '../models/task_model.dart';
+
+class QuestCard extends StatefulWidget {
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+  final VoidCallback onArchive;
+  final VoidCallback onTogglePause;
+  final Function(TaskModel, bool decrease) onTaskTap;
+
+  final QuestModel quest;
+
   const QuestCard({
-    super.key, // Todos tienen una key, eso es para identificar, de alguna forma es parecido a una biblioteca
+    super.key,
     required this.quest,
-    required this.onTap,
+    required this.onEdit,
+    required this.onDelete,
+    required this.onArchive,
+    required this.onTogglePause,
+    required this.onTaskTap,
   });
 
+  QuestCard.preview({Key? key})
+      : this(
+          key: key,
+          quest: _sample,
+          onEdit: _noop,
+          onDelete: _noop,
+          onArchive: _noop,
+          onTogglePause: _noop,
+          onTaskTap: (_, _) {},
+        );
+
+  static final _sample = QuestModel(
+    title: 'Prepare for the expedition',
+    experienceReward: 50,
+    paused: false,
+    tasks: [
+      TaskModel(title: 'Pack supplies', completed: true),
+      TaskModel(title: 'Choose a route'),
+    ],
+  );
+
+  static void _noop() {}
+
   @override
-  Widget build(BuildContext context) {  // Build es basicamente decir como se tiene que construir la classe
+  State<QuestCard> createState() => _QuestCardState();
+}
+
+class _QuestCardState extends State<QuestCard> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Actualizamos el contador cada segundo.
+    _timer = Timer.periodic(
+      const Duration(seconds: 1),
+          (_) {
+        if (widget.quest.dueDate != null && mounted) {
+          setState(() {});
+        }
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = BoardAppearance.maybeOf(context) ?? QuestBoardPalette.brown;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8), // Padding: espacio, child: hijo, dado este espacio poner este hijo
-      child: GestureDetector( // Deteccion de tap
-        onTap: onTap,
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Card(
+        padding: const EdgeInsets.all(14),
+        fillColor: palette.card,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+
+            // =====================
+            // QUEST HEADER
+            // =====================
+
+            // Quest title
             Text(
-              quest.completed
-                  ? "■ ${quest.title}"
-                  : "□ ${quest.title}",
+              widget.quest.title,
               style: TextStyle(
-                color:
-                quest.completed ? Colors.green : Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: widget.quest.completed
+                    ? palette.completed
+                    : palette.text,
+                decoration: widget.quest.completed
+                    ? TextDecoration.lineThrough
+                    : TextDecoration.none,
               ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
-            Padding(
-              padding: const EdgeInsets.only(left:20),
-              child: Text(
-                quest.description,
+
+            Row(
+              children: [
+                // Play / Pause
+                Tooltip(
+                  tooltip: TooltipContainer(
+                    child: Text(widget.quest.paused ? 'Resume' : 'Pause'),
+                  ).call,
+                  child: IconButton.ghost(
+                    onPressed: widget.onTogglePause,
+                    icon: Icon(
+                      widget.quest.paused ? LucideIcons.play : LucideIcons.pause,
+                      color: widget.quest.paused ? palette.completed : palette.pause,
+                    ),
+                  ),
+                ),
+
+                // Edit
+                Tooltip(
+                  tooltip: const TooltipContainer(child: Text('Edit Quest')).call,
+                  child: IconButton.ghost(
+                    onPressed: widget.onEdit,
+                    icon: const Icon(LucideIcons.pencil),
+                  ),
+                ),
+
+
+                // Archive Quest
+                if(!widget.quest.completed)
+                  Tooltip(
+                    tooltip: const TooltipContainer(child: Text('Archive Quest')).call,
+                    child: IconButton.ghost(
+                      icon: const Icon(LucideIcons.archive),
+                      onPressed: widget.onArchive,
+                    ),
+                  )
+              ],
+            ),
+
+            // =====================
+            // DEADLINE
+            // =====================
+
+            if (widget.quest.dueDate != null)
+              Text(
+                DateTimeService.formatRemainingTime(widget.quest.dueDate),
                 style: TextStyle(
-                  color:
-                  quest.completed ? Colors.green : Colors.white,
-                )
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: widget.quest.completed
+                      ? palette.completed
+                      : palette.text,
+                ),
               ),
-            )
-          ]
+
+            const SizedBox(height: 8),
+
+            // =====================
+            // TASKS
+            // =====================
+
+            TaskList(
+              tasks: widget.quest.tasks,
+              onTaskTap: widget.onTaskTap,
+            ),
+
+            const SizedBox(height: 10),
+
+            // =====================
+            // REWARD
+            // =====================
+
+            Align(
+              alignment: Alignment.centerRight,
+              child: SecondaryBadge(child: Text('${widget.quest.experienceReward} EXP')),
+            ),
+
+            // =====================
+            // ARCHIVE
+            // =====================
+
+            if (widget.quest.completed) ...[
+              const SizedBox(height: 10),
+
+              Button.primary(
+                onPressed: widget.onArchive,
+                leading: const Icon(LucideIcons.archive),
+                child: const Text('Archive'),
+              ),
+            ],
+          ],
         ),
       ),
     );
