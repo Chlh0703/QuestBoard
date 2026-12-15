@@ -22,6 +22,8 @@ class MultiWindowManager {
 
   FlutterWindowWrapper* GetWindow(const std::string& window_id);
 
+  void CloseSecondaryWindows();
+
   void RemoveWindow(const std::string& window_id);
 
   void RemoveManagedFlutterWindowLater(const std::string& window_id);

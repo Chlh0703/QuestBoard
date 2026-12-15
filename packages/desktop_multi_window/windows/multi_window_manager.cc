@@ -94,40 +94,10 @@ std::string MultiWindowManager::Create(const flutter::EncodableMap* args) {
           std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result
       ) {
           if (call.method_name() == "enableClickThrough") {
-              LONG_PTR style =
-                  GetWindowLongPtr(window_handle, GWL_EXSTYLE);
-
-              SetWindowLongPtr(
-                  window_handle,
-                  GWL_EXSTYLE,
-                  style | WS_EX_TRANSPARENT | WS_EX_LAYERED
-              );
-
-              SetWindowPos(
-                  window_handle,
-                  nullptr,
-                  0, 0, 0, 0,
-                  SWP_NOMOVE |
-                  SWP_NOSIZE |
-                  SWP_NOZORDER |
-                  SWP_FRAMECHANGED
-              );
+              ::ShowWindow(window_handle, SW_HIDE);
               result->Success();
           } else if (call.method_name() == "disableClickThrough") {
-              LONG_PTR style = GetWindowLongPtr(window_handle, GWL_EXSTYLE);
-              SetWindowLongPtr(
-                  window_handle,
-                  GWL_EXSTYLE,
-                  style & ~WS_EX_TRANSPARENT
-              );
-
-              SetWindowPos(
-                  window_handle,
-                  nullptr,
-                  0, 0, 0, 0,
-                  SWP_NOMOVE | SWP_NOSIZE |
-                  SWP_NOZORDER | SWP_FRAMECHANGED
-              );
+              ::ShowWindow(window_handle, SW_SHOWNOACTIVATE);
               result->Success();
           } else {
               result->NotImplemented();
@@ -162,6 +132,7 @@ void MultiWindowManager::AttachFlutterMainWindow(
     }
   }
 
+  _main_window_handle = window_handle;
   const std::string window_id = GenerateWindowId();
   auto wrapper =
       std::make_unique<FlutterWindowWrapper>(window_id, window_handle);
@@ -256,11 +227,33 @@ std::vector<std::string> MultiWindowManager::GetAllWindowIds() {
   return window_ids;
 }
 
+void MultiWindowManager::CloseSecondaryWindows() {
+  _main_window_handle = nullptr;
+  // Destroy each secondary HWND while its Flutter controller is still alive.
+  // WM_DESTROY queues its wrapper for cleanup after DestroyWindow returns.
+  for (const auto& entry : managed_flutter_windows_) {
+    HWND hwnd = entry.second->GetHandle();
+    if (hwnd && IsWindow(hwnd)) {
+      ::DestroyWindow(hwnd);
+    }
+  }
+  CleanupRemovedWindows();
+}
+
+void DesktopMultiWindowCloseSecondaryWindows() {
+  MultiWindowManager::Instance()->CloseSecondaryWindows();
+}
+
 void MultiWindowManager::RemoveWindow(const std::string& window_id) {
   auto it = windows_.find(window_id);
   if (it != windows_.end()) {
+    const bool closing_main = it->second->GetWindowHandle() == _main_window_handle;
     windows_.erase(it);
-    NotifyWindowsChanged();
+    if (closing_main) {
+      CloseSecondaryWindows();
+    } else if (_main_window_handle) {
+      NotifyWindowsChanged();
+    }
   }
   
   // quit application if no windows left

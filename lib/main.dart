@@ -113,7 +113,8 @@ Future<void> runOverlayWindow() async {
     overlayController,
     overlayQuestService,
   );
-  await WindowService.sendToMain('overlayReady', null);
+  final window = await WindowController.fromCurrentEngine();
+  await WindowService.sendToMain('overlayReady', window.windowId);
   runApp(
     OverlayApp(
       overlayQuestService: overlayQuestService,

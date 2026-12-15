@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 
 import 'package:desktop_multi_window/desktop_multi_window.dart';
@@ -16,15 +18,27 @@ class MainWindowListener extends WindowListener{
   }
 }
 
+class _OverlayCloseListener extends WindowListener {
+  final OverlayController controller;
+  _OverlayCloseListener(this.controller);
+
+  @override
+  void onWindowClose() {
+    controller.hide();
+  }
+}
+
 class WindowService implements QuestOverlayNotifier {
   static const Size _mainWindowMinimumSize = Size(1100, 525);
 
   static WindowController? _overlayWindow;
+  static bool _overlayReady = false;
 
   static final MainWindowListener _mainWindowListener = MainWindowListener();
 
   @override
   Future<void> questsChanged(List<QuestModel> quests) async {
+    if (!_overlayReady) return;
     final data = quests.map((quest) => quest.toMap()).toList();
     await _overlayWindow?.invokeMethod(
       'questsChanged',
@@ -42,11 +56,10 @@ class WindowService implements QuestOverlayNotifier {
       title: "QuestBoard",
     );
 
-    // Prevent the native close button from destroying the window.
-    await windowManager.setPreventClose(true);
-    // Listen for the native window close event.
-    windowManager.addListener(_mainWindowListener);
-
+    if (!Platform.isWindows) {
+      await windowManager.setPreventClose(true);
+      windowManager.addListener(_mainWindowListener);
+    }
 
     await windowManager.waitUntilReadyToShow(
       windowOptions,
@@ -58,18 +71,21 @@ class WindowService implements QuestOverlayNotifier {
   }
 
   static Future<void> createOverlayWindow() async {
-    _overlayWindow = await WindowController.create(const WindowConfiguration(arguments: '{"window":"overlay"}', hiddenAtLaunch: false,),);
+    _overlayWindow = await WindowController.create(WindowConfiguration(arguments: '{"window":"overlay"}', hiddenAtLaunch: Platform.isWindows,),);
   }
 
   static Future<bool> showOverlay() async {
+    if (!_overlayReady) return false;
     return await _overlayWindow?.invokeMethod<bool>("showOverlay", PaletteService.palette.name) ?? false;
   }
 
   static Future<void> syncOverlayPalette() async {
+    if (!_overlayReady) return;
     await _overlayWindow?.invokeMethod('paletteChanged', PaletteService.palette.name);
   }
 
   static Future<void> hideOverlay() async {
+    if (!_overlayReady) return;
     await _overlayWindow?.invokeMethod("hideOverlay");
   }
 
@@ -79,6 +95,8 @@ class WindowService implements QuestOverlayNotifier {
           (MethodCall call) async {
         switch (call.method) {
           case 'overlayReady':
+            _overlayWindow = WindowController.fromWindowId(call.arguments as String);
+            _overlayReady = true;
             await questController.syncOverlay();
             break;
           case "showMainWindow":
@@ -97,6 +115,11 @@ class WindowService implements QuestOverlayNotifier {
   }
 
   static Future<void> initializeOverlayReceiver(OverlayController overlayController, OverlayQuestService overlayQuestService,) async {
+    if (Platform.isWindows) {
+      // Alt+F4 on the overlay hides it; the shortcut reuses the same engine.
+      windowManager.addListener(_OverlayCloseListener(overlayController));
+      await windowManager.setPreventClose(true);
+    }
     final controller = await WindowController.fromCurrentEngine();
     await controller.setWindowMethodHandler(
           (MethodCall call) async {
@@ -110,7 +133,7 @@ class WindowService implements QuestOverlayNotifier {
             await overlayController.show();
             return true;
           case "hideOverlay":
-            overlayController.hide();
+            await overlayController.hide();
             break;
           case "questsChanged":
             final data = call.arguments as List;
