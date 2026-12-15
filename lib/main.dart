@@ -1,3 +1,4 @@
+import 'package:quest_board/services/windows_log.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:desktop_multi_window/desktop_multi_window.dart';
@@ -26,6 +27,7 @@ Future<void> main() async {
   final windowController = await WindowController.fromCurrentEngine();
   final isOverlay = windowController.arguments.contains("overlay");
 
+  WindowsLog.initialize(overlay: isOverlay);
   if (isOverlay) {
     await runOverlayWindow();
   } else {
