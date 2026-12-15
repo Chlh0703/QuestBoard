@@ -79,17 +79,16 @@ Future<void> runMainWindow() async {
 
   final questController = QuestController(questService);
 
+  await WindowService.setupMainWindow();
+  await WindowService.initializeMainReceiver(questController);
+  await WindowService.prepareOverlay(configuration.alwaysOnTop);
+
   await HotkeyService.initialize(showOverlay: () async {
-    if (await WindowService.showOverlay()) {
+    if (await WindowService.showOverlay(questController)) {
       playerService.statistics.overlayShows++;
       await storageService.saveStatistics(playerService.statistics);
     }
   });
-
-  await WindowService.setupMainWindow();
-  await WindowService.initializeMainReceiver(questController);
-  await WindowService.createOverlayWindow();
-  await OverlayController.setAlwaysOnTop(configuration.alwaysOnTop);
 
   runApp(
     QuestBoardApp(

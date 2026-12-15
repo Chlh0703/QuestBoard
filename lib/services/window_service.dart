@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -10,6 +11,7 @@ import '../models/quest_model.dart';
 import '../controllers/overlay_controller.dart';
 import 'overlay_quest_service.dart';
 import 'palette_service.dart';
+import 'windows_log.dart';
 
 class MainWindowListener extends WindowListener{
   @override
@@ -33,6 +35,9 @@ class WindowService implements QuestOverlayNotifier {
 
   static WindowController? _overlayWindow;
   static bool _overlayReady = false;
+  static final _receiverReady = Completer<void>();
+  static bool _firstSyncDone = false;
+  static bool _opening = false;
 
   static final MainWindowListener _mainWindowListener = MainWindowListener();
 
@@ -70,11 +75,41 @@ class WindowService implements QuestOverlayNotifier {
     );
   }
 
-  static Future<void> createOverlayWindow() async {
+  static Future<void> prepareOverlay(bool alwaysOnTop) async {
+    if (!Platform.isWindows) await _createOverlayWindow();
+    await setOverlayAlwaysOnTop(alwaysOnTop);
+  }
+
+  static Future<void> setOverlayAlwaysOnTop(bool value) async {
+    if (Platform.isWindows && !_overlayReady) {
+      OverlayController.alwaysOnTop = value;
+      return;
+    }
+    await OverlayController.setAlwaysOnTop(value);
+  }
+
+  static Future<void> _createOverlayWindow() async {
     _overlayWindow = await WindowController.create(WindowConfiguration(arguments: '{"window":"overlay"}', hiddenAtLaunch: Platform.isWindows,),);
   }
 
-  static Future<bool> showOverlay() async {
+  static Future<bool> showOverlay(QuestController questController) async {
+    if (Platform.isWindows && !_firstSyncDone) {
+      if (_opening) return false;
+      _opening = true;
+      try {
+        if (_overlayWindow == null) {
+          WindowsLog.write('First shortcut: creating overlay');
+          await _createOverlayWindow();
+        }
+        await _receiverReady.future.timeout(const Duration(seconds: 15));
+        await questController.syncOverlay();
+        await OverlayController.setAlwaysOnTop(OverlayController.alwaysOnTop);
+        _firstSyncDone = true;
+        WindowsLog.write('Overlay ready and synced');
+      } finally {
+        _opening = false;
+      }
+    }
     if (!_overlayReady) return false;
     return await _overlayWindow?.invokeMethod<bool>("showOverlay", PaletteService.palette.name) ?? false;
   }
@@ -97,7 +132,11 @@ class WindowService implements QuestOverlayNotifier {
           case 'overlayReady':
             _overlayWindow = WindowController.fromWindowId(call.arguments as String);
             _overlayReady = true;
-            await questController.syncOverlay();
+            if (Platform.isWindows) {
+              if (!_receiverReady.isCompleted) _receiverReady.complete();
+            } else {
+              await questController.syncOverlay();
+            }
             break;
           case "showMainWindow":
             await windowManager.show();
