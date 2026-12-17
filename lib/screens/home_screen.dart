@@ -196,9 +196,9 @@ class HomeScreen extends StatelessWidget {
                         child: QuestList(
                           quests: questController.quests,
 
-                          // Pause / resume
-                          onTogglePause: (quest) {
-                            questController.resumePauseQuest(quest.id);
+                          // Pin / Unpin
+                          onTogglePin: (quest) {
+                            questController.toggleQuestPin(quest.id);
                           },
 
                           // Edit

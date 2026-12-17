@@ -26,7 +26,7 @@ QuestModel createTutorialQuest() => QuestModel(
     ),
     TaskModel(
       title: 'Try the overlay',
-      description: 'Click the play icon on your practice quest to show it in the overlay. Press Ctrl + S to open the overlay.\n'
+      description: 'Press Ctrl + S to see your pinned quests. Use the pin button on a quest to remove it from the overlay or add it back.\n'
           'Move the pointer away and the overlay will hide after a few seconds. You can change the shortcut in Settings.',
     ),
     TaskModel(

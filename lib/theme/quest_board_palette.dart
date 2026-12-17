@@ -37,7 +37,7 @@ enum QuestBoardPalette {
     this.card,
     this.text,
     this.completed,
-    this.pause,
+    this.unpin,
   );
 
   final String label;
@@ -46,7 +46,7 @@ enum QuestBoardPalette {
   final Color card;
   final Color text;
   final Color completed;
-  final Color pause;
+  final Color unpin;
 
   ThemeData get theme => ThemeData(
     colorScheme: ColorScheme.fromSeed(

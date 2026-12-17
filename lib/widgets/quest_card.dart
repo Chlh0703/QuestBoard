@@ -12,7 +12,7 @@ class QuestCard extends StatefulWidget {
   final VoidCallback onEdit;
   final VoidCallback onDelete;
   final VoidCallback onArchive;
-  final VoidCallback onTogglePause;
+  final VoidCallback onTogglePin;
   final Function(TaskModel, bool decrease) onTaskTap;
 
   final QuestModel quest;
@@ -23,7 +23,7 @@ class QuestCard extends StatefulWidget {
     required this.onEdit,
     required this.onDelete,
     required this.onArchive,
-    required this.onTogglePause,
+    required this.onTogglePin,
     required this.onTaskTap,
   });
 
@@ -34,14 +34,13 @@ class QuestCard extends StatefulWidget {
           onEdit: _noop,
           onDelete: _noop,
           onArchive: _noop,
-          onTogglePause: _noop,
+          onTogglePin: _noop,
           onTaskTap: (_, _) {},
         );
 
   static final _sample = QuestModel(
     title: 'Prepare for the expedition',
     experienceReward: 50,
-    paused: false,
     tasks: [
       TaskModel(title: 'Pack supplies', completed: true),
       TaskModel(title: 'Choose a route'),
@@ -113,16 +112,16 @@ class _QuestCardState extends State<QuestCard> {
 
             Row(
               children: [
-                // Play / Pause
+                // Pin / Unpin
                 Tooltip(
                   tooltip: TooltipContainer(
-                    child: Text(widget.quest.paused ? 'Resume' : 'Pause'),
+                    child: Text(widget.quest.pinned ? 'Unpin' : 'Pin on Overlay'),
                   ).call,
                   child: IconButton.ghost(
-                    onPressed: widget.onTogglePause,
+                    onPressed: widget.onTogglePin,
                     icon: Icon(
-                      widget.quest.paused ? LucideIcons.play : LucideIcons.pause,
-                      color: widget.quest.paused ? palette.completed : palette.pause,
+                      widget.quest.pinned ? LucideIcons.pinOff : LucideIcons.pin,
+                      color: widget.quest.pinned ? palette.unpin : palette.completed,
                     ),
                   ),
                 ),

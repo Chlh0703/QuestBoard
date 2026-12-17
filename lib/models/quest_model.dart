@@ -21,8 +21,8 @@ class QuestModel extends HiveObject {
   @HiveField(3)
   int _experienceReward;
 
-  @HiveField(4)
-  bool _paused;
+  @HiveField(11)
+  bool _pinned;
 
   @HiveField(5)
   int _classification; //0: Not_listed 1: Main, 2:Secondary, 3:Repetitive
@@ -47,7 +47,7 @@ class QuestModel extends HiveObject {
     required this._title,
     required this._experienceReward,
     this._completed = false,
-    this._paused = true,
+    this._pinned = true,
     this._classification = 0,
     this._dueDate,
     this._startDate,
@@ -59,7 +59,7 @@ class QuestModel extends HiveObject {
 
   String get title => _title;
   bool get completed => _completed;
-  bool get paused => _paused;
+  bool get pinned => _pinned;
   int get experienceReward => _experienceReward;
   int get classification => _classification;
   DateTime? get dueDate => _dueDate;
@@ -71,7 +71,7 @@ class QuestModel extends HiveObject {
   void setTitle(String newTitle) => _title = newTitle;
   void setExperienceReward(int newExperienceReward) => _experienceReward = newExperienceReward;
   void changeCompletion() => _completed = !_completed;
-  void togglePaused() => _paused = !_paused;
+  void togglePinned() => _pinned = !_pinned;
   void setClassification(int newClassification) => _classification = newClassification;
   void setDueDate(DateTime? newDueDate) => _dueDate = newDueDate;
   void setStartDate(DateTime? newStartDate) => _startDate = newStartDate;
@@ -115,7 +115,7 @@ class QuestModel extends HiveObject {
       'title': _title,
       'completed': completed,
       'experienceReward': _experienceReward,
-      'paused': _paused,
+      'pinned': _pinned,
       'classification': _classification,
       'dueDate': _dueDate?.toIso8601String(),
       'startDate': _startDate?.toIso8601String(),
@@ -156,7 +156,7 @@ class QuestModel extends HiveObject {
       title: map['title'],
       experienceReward: map['experienceReward'],
       completed: map['completed'],
-      paused: map['paused'],
+      pinned: map['pinned'] as bool? ?? !(map['paused'] as bool? ?? false),
       classification: map['classification'] ?? 0,
       dueDate: map['dueDate'] != null ? DateTime.parse(map['dueDate']) : null,
       startDate: map['startDate'] != null

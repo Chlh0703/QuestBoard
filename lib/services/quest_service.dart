@@ -166,7 +166,7 @@ class QuestService extends ChangeNotifier {
     // Quest
     String? newTitle,
     int? newExpReward,
-    bool togglePause = false,
+    bool togglePin = false,
     int? newClassification,
     DateTime? newDueDate,
     DateTime? newStartDate,
@@ -190,7 +190,7 @@ class QuestService extends ChangeNotifier {
 
     if (newExpReward != null) quest.setExperienceReward(newExpReward);
 
-    if (togglePause) quest.togglePaused();
+    if (togglePin) quest.togglePinned();
 
     if (newClassification != null) quest.setClassification(newClassification);
 
@@ -238,7 +238,7 @@ class QuestService extends ChangeNotifier {
         if (quest.completed) {
           await _playerService.addExperience(quest.experienceReward);
           await _gameService.addEnergy((quest.experienceReward * 0.1).truncate());
-          if (!quest.paused) quest.togglePaused();
+          if (quest.pinned) quest.togglePinned();
           _playerService.statistics.registerQuestCompleted(
             quest.classification,
             true,

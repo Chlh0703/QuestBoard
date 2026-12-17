@@ -21,7 +21,7 @@ class QuestModelAdapter extends TypeAdapter<QuestModel> {
       title: fields[1] as String,
       experienceReward: fields[3] as int,
       completed: fields[2] as bool,
-      paused: fields[4] as bool,
+      pinned: fields[11] as bool? ?? !(fields[4] as bool? ?? false),
       classification: fields[5] as int,
       dueDate: fields[6] as DateTime?,
       startDate: fields[7] as DateTime?,
@@ -42,8 +42,8 @@ class QuestModelAdapter extends TypeAdapter<QuestModel> {
       ..write(obj._completed)
       ..writeByte(3)
       ..write(obj._experienceReward)
-      ..writeByte(4)
-      ..write(obj._paused)
+      ..writeByte(11)
+      ..write(obj._pinned)
       ..writeByte(5)
       ..write(obj._classification)
       ..writeByte(6)

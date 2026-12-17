@@ -6,7 +6,7 @@ import 'quest_card.dart';
 class QuestList extends StatelessWidget {
   final List<QuestModel> quests;
 
-  final Function(QuestModel) onTogglePause;
+  final Function(QuestModel) onTogglePin;
   final Function(QuestModel) onQuestEdit;
   final Function(QuestModel) onQuestDelete;
   final Function(QuestModel) onQuestArchive;
@@ -15,7 +15,7 @@ class QuestList extends StatelessWidget {
   const QuestList({
     super.key,
     required this.quests,
-    required this.onTogglePause,
+    required this.onTogglePin,
     required this.onQuestEdit,
     required this.onQuestDelete,
     required this.onQuestArchive,
@@ -96,8 +96,8 @@ class QuestList extends StatelessWidget {
 
               return QuestCard(
                 quest: quest,
-                onTogglePause: () {
-                  onTogglePause(quest);
+                onTogglePin: () {
+                  onTogglePin(quest);
                   },
                 onEdit: () {
                   onQuestEdit(quest);

@@ -43,8 +43,8 @@ class QuestController {
     );
   }
 
-  Future<void> resumePauseQuest(String questId){
-    return _questService.updateQuest(questId, togglePause: true,);
+  Future<void> toggleQuestPin(String questId){
+    return _questService.updateQuest(questId, togglePin: true,);
   }
 
   Future<void> archiveQuest(QuestModel quest) {
