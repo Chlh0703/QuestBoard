@@ -43,7 +43,7 @@ class GameService extends ChangeNotifier {
       _game = savedGame;
     }
     if (_statistics.energySpent != _game.energyUsed) {
-      _statistics.energySpent = _game.energyUsed;
+      _statistics.updateEnergySpent(_game.energyUsed);
       await _storage.saveStatistics(_statistics);
     }
     _initialized = true;
@@ -64,8 +64,8 @@ class GameService extends ChangeNotifier {
     );
     _game.useEnergy();
     _game.clicksUsed++;
-    _statistics.energySpent = _game.energyUsed;
-    if (isSolved) _statistics.levelsSolved++;
+    _statistics.updateEnergySpent(_game.energyUsed);
+    if (isSolved) _statistics.registerLevelSolved();
     notifyListeners();
     await _storage.saveGame(_game);
     await _storage.saveStatistics(_statistics);

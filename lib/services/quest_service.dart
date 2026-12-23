@@ -9,6 +9,7 @@ import 'package:quest_board/services/quest_notification_scheduler.dart';
 import 'package:quest_board/services/quest_overlay_notifier.dart';
 import 'package:quest_board/services/repeated_quest_service.dart';
 
+import 'reward_service.dart';
 import '../repositories/quest_repository.dart';
 import '../models/quest_model.dart';
 import '../models/tutorial_quest.dart';
@@ -19,6 +20,7 @@ class QuestService extends ChangeNotifier {
   final PlayerService _playerService;
   final PlayerAchievements _playerAchievements;
   final GameService _gameService;
+  final RewardService _rewardService;
   final QuestNotificationScheduler _notificationScheduler;
 
   final List<QuestModel> _quests = [];
@@ -34,6 +36,7 @@ class QuestService extends ChangeNotifier {
     this._playerService,
     this._playerAchievements, {
     required this._gameService,
+    required this._rewardService,
     required this._overlayNotifier,
     required this._questRepository,
     required this._notificationScheduler,
@@ -129,7 +132,6 @@ class QuestService extends ChangeNotifier {
 
   Future<void> addQuest(QuestModel quest) async {
     _quests.add(quest);
-    _playerService.statistics.tasksCompletedMain += quest.tasks.where((task) => task.completed).length;
     _playerService.statistics.registerQuestCreated(quest.classification);
     await _saveAndSync();
     await _notificationScheduler.syncQuest(quest, currentQuests: _quests);
@@ -217,8 +219,10 @@ class QuestService extends ChangeNotifier {
     if (newTasks != null) {
       // Reemplazar toda la lista
       final previouslyCompleted = quest.tasks.where((t) => t.completed).map((t) => t.id).toSet();
-      _playerService.statistics.tasksCompletedMain += newTasks
-          .where((t) => t.completed && !previouslyCompleted.contains(t.id)).length;
+      _playerService.statistics.registerTasksCompleted(amount: newTasks
+            .where((task) => task.completed && !previouslyCompleted.contains(task.id))
+            .length,
+      );
       quest.setTasks(newTasks);
     } else if (taskId != null) {
       // Modificar una Task concreta
@@ -227,25 +231,19 @@ class QuestService extends ChangeNotifier {
       final wasCompleted = task.completed;
       final completionChanged = quest.taskTapped(taskId, decrease: decrease);
       if (!wasCompleted && task.completed) {
-        if (fromOverlay) {
-          _playerService.statistics.tasksCompletedOverlay++;
-        } else {
-          _playerService.statistics.tasksCompletedMain++;
-        }
+        _playerService.statistics.registerTasksCompleted(fromOverlay: fromOverlay);
       }
 
       if (completionChanged) {
         if (quest.completed) {
-          await _playerService.addExperience(quest.experienceReward);
-          await _gameService.addEnergy((quest.experienceReward * 0.1).truncate());
+          await _rewardService.grantReward(quest.experienceReward);
           if (quest.pinned) quest.togglePinned();
           _playerService.statistics.registerQuestCompleted(
             quest.classification,
             true,
           );
         } else {
-          await _playerService.addExperience(-quest.experienceReward);
-          await _gameService.addEnergy(-(quest.experienceReward * 0.1).truncate());
+          await _rewardService.revokeReward(quest.experienceReward);
           _playerService.statistics.registerQuestCompleted(
             quest.classification,
             false,

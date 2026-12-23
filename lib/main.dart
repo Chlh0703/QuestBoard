@@ -13,6 +13,7 @@ import 'package:quest_board/services/storage_service.dart';
 import 'package:quest_board/services/game_service.dart';
 
 import 'services/palette_service.dart';
+import 'services/reward_service.dart';
 import 'services/quest_service.dart';
 import 'services/configuration_service.dart';
 import 'controllers/overlay_controller.dart';
@@ -48,9 +49,6 @@ Future<void> runMainWindow() async {
   await gameService.initialize();
   // Just wanted to play xD
   // gameService.addEnergy(100000);
-
-  final questRepository = HiveQuestRepository(storageService);
-
   final configurationService = ConfigurationService(storageService);
   final configuration = await configurationService.loadConfiguration();
 
@@ -65,15 +63,14 @@ Future<void> runMainWindow() async {
   final notificationService = NotificationService();
   await notificationService.initialize();
 
-  final notificationScheduler = QuestNotificationScheduler(notificationService);
-
   final questService = QuestService(
     playerService,
     playerAchievements,
     gameService: gameService,
+    rewardService: RewardService(playerService, gameService),
     overlayNotifier: WindowService(),
-    questRepository: questRepository,
-    notificationScheduler: notificationScheduler,
+    questRepository: HiveQuestRepository(storageService),
+    notificationScheduler: QuestNotificationScheduler(notificationService),
   );
   await questService.initialize();
 
@@ -85,7 +82,7 @@ Future<void> runMainWindow() async {
 
   await HotkeyService.initialize(showOverlay: () async {
     if (await WindowService.showOverlay(questController)) {
-      playerService.statistics.overlayShows++;
+      playerService.statistics.registerOverlayShown();
       await storageService.saveStatistics(playerService.statistics);
     }
   });

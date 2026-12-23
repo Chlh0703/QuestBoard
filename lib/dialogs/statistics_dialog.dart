@@ -40,9 +40,7 @@ void showStatisticsDialog(
         final statistics = playerService.statistics;
         final values = statistics.completedQuestsByType;
 
-        final total = values.fold<int>(
-          0, (sum, value) => sum + value,
-        );
+        final total = statistics.totalQuestsCompleted;
 
         final dialog = shad.AlertDialog(
           title: const Text('Player Statistics'),
@@ -141,7 +139,7 @@ void showStatisticsDialog(
                     statRow(questTypeNames[i], statistics.createdQuestsByType[i], indent: true),
 
                   const SizedBox(height: 8),
-                  statRow('Tasks completed', statistics.tasksCompletedMain + statistics.tasksCompletedOverlay),
+                  statRow('Tasks completed', statistics.totalTasksCompleted),
                   statRow('Main window', statistics.tasksCompletedMain, indent: true),
                   statRow('Overlay', statistics.tasksCompletedOverlay, indent: true),
 

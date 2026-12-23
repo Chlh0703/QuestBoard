@@ -38,12 +38,8 @@ class PlayerService extends ChangeNotifier {
     final previousExperience = player.totalExperience;
     player.addExperience(amount);
     final gained = player.totalExperience - previousExperience;
-    if (gained >= 0) {
-      statistics.totalExperienceEarned += gained;
-    } else {
-      statistics.experienceLost -= gained;
-    }
-    statistics.healthRecovered += player.currentHealth - previousHealth;
+    statistics.registerExperienceChange(gained);
+    statistics.registerHealthRecovered(player.currentHealth - previousHealth);
     await saveAndSync();
     notifyListeners();
   }
@@ -53,13 +49,13 @@ class PlayerService extends ChangeNotifier {
     final previousExperience = player.totalExperience;
     final defeated = player.addHp(-amount);
     if (defeated) {
-      statistics.healthLost += previousHealth;
-      statistics.healthRecovered += player.currentHealth;
-      statistics.experienceLost += previousExperience;
+      statistics.registerHealthLost(previousHealth);
+      statistics.registerHealthRecovered(player.currentHealth);
+      statistics.registerExperienceChange(-previousExperience);
     } else if (player.currentHealth < previousHealth) {
-      statistics.healthLost += previousHealth - player.currentHealth;
+      statistics.registerHealthLost(previousHealth - player.currentHealth);
     } else {
-      statistics.healthRecovered += player.currentHealth - previousHealth;
+      statistics.registerHealthRecovered(player.currentHealth - previousHealth);
     }
     await saveAndSync();
     notifyListeners();

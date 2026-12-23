@@ -61,7 +61,7 @@ class PlayerAchievements extends ChangeNotifier {
         title: 'First Steps',
         description: 'Complete your first quest.',
         target: 1,
-        progressGetter: (statistics) => statistics.completedQuestsByType.fold(0, (total, value) => total + value),
+        progressGetter: (statistics) => statistics.totalQuestsCompleted,
       ),
 
       AchievementModel(
@@ -69,7 +69,7 @@ class PlayerAchievements extends ChangeNotifier {
         title: 'Quest Collector',
         description: 'Complete 10 quests.',
         target: 10,
-        progressGetter: (statistics) => statistics.completedQuestsByType.fold(0, (total, value) => total + value),
+        progressGetter: (statistics) => statistics.totalQuestsCompleted,
       ),
 
       AchievementModel(
@@ -77,7 +77,7 @@ class PlayerAchievements extends ChangeNotifier {
         title: 'Quest Master',
         description: 'Complete 50 quests.',
         target: 50,
-        progressGetter: (statistics) => statistics.completedQuestsByType.fold(0, (total, value) => total + value),
+        progressGetter: (statistics) => statistics.totalQuestsCompleted,
       ),
     ]);
   }
