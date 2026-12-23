@@ -63,18 +63,25 @@ Future<void> runMainWindow() async {
   final notificationService = NotificationService();
   await notificationService.initialize();
 
+  final rewardService = RewardService(playerService, gameService);
+  final notificationScheduler = QuestNotificationScheduler(notificationService);
+
   final questService = QuestService(
     playerService,
-    playerAchievements,
     gameService: gameService,
-    rewardService: RewardService(playerService, gameService),
     overlayNotifier: WindowService(),
     questRepository: HiveQuestRepository(storageService),
-    notificationScheduler: QuestNotificationScheduler(notificationService),
+    notificationScheduler: notificationScheduler,
   );
   await questService.initialize();
 
-  final questController = QuestController(questService);
+  final questController = QuestController(
+    questService,
+    rewardService: rewardService,
+    statistics: playerService.statistics,
+    playerAchievements: playerAchievements,
+    notificationScheduler: notificationScheduler,
+  );
 
   await WindowService.setupMainWindow();
   await WindowService.initializeMainReceiver(questController);

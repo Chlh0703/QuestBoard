@@ -2,14 +2,12 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:quest_board/models/task_model.dart';
-import 'package:quest_board/services/player_achievements.dart';
 import 'package:quest_board/services/player_service.dart';
 import 'package:quest_board/services/game_service.dart';
 import 'package:quest_board/services/quest_notification_scheduler.dart';
 import 'package:quest_board/services/quest_overlay_notifier.dart';
 import 'package:quest_board/services/repeated_quest_service.dart';
 
-import 'reward_service.dart';
 import '../repositories/quest_repository.dart';
 import '../models/quest_model.dart';
 import '../models/tutorial_quest.dart';
@@ -18,9 +16,7 @@ class QuestService extends ChangeNotifier {
   final QuestOverlayNotifier _overlayNotifier;
   final QuestRepository _questRepository;
   final PlayerService _playerService;
-  final PlayerAchievements _playerAchievements;
   final GameService _gameService;
-  final RewardService _rewardService;
   final QuestNotificationScheduler _notificationScheduler;
 
   final List<QuestModel> _quests = [];
@@ -33,10 +29,8 @@ class QuestService extends ChangeNotifier {
   Timer? _repeatTimer;
 
   QuestService(
-    this._playerService,
-    this._playerAchievements, {
+    this._playerService,{
     required this._gameService,
-    required this._rewardService,
     required this._overlayNotifier,
     required this._questRepository,
     required this._notificationScheduler,
@@ -130,6 +124,10 @@ class QuestService extends ChangeNotifier {
     notifyListeners();
   }
 
+  QuestModel? getQuestById(String questId) {
+    return _quests.where((quest) => quest.id == questId).firstOrNull;
+  }
+
   Future<void> addQuest(QuestModel quest) async {
     _quests.add(quest);
     _playerService.statistics.registerQuestCreated(quest.classification);
@@ -163,36 +161,47 @@ class QuestService extends ChangeNotifier {
     }
   }
 
-  Future<void> updateQuest(
-    String questId, {
-    // Quest
-    String? newTitle,
-    int? newExpReward,
-    bool togglePin = false,
-    int? newClassification,
-    DateTime? newDueDate,
-    DateTime? newStartDate,
-    DateTime? newRepeatEnd,
-    int? newReminderMinutesBefore,
-    // Tasks
-    List<TaskModel>? newTasks,
-    String? taskId,
-    bool decrease = false,
-    bool fromOverlay = false,
-  }) async {
-    final quest = _quests.cast<QuestModel?>().firstWhere(
-      (q) => q?.id == questId,
-      orElse: () => null,
+  Future<void> toggleQuestPin(QuestModel quest) async {
+    quest.togglePinned();
+    await _saveAndSync();
+  }
+
+  ({bool taskCompleted, bool questChanged})? toggleTask(QuestModel quest, String taskId, {bool decrease = false,}) {
+    final task = quest.tasks
+        .where((task) => task.id == taskId)
+        .firstOrNull;
+
+    if (task == null) return null;
+
+    final wasCompleted = task.completed;
+
+    final questChanged = quest.taskTapped(
+      taskId,
+      decrease: decrease,
     );
 
-    if (quest == null) return;
+    return (
+    taskCompleted: !wasCompleted && task.completed,
+    questChanged: questChanged,
+    );
+  }
+
+  void editQuest(
+      QuestModel quest, {
+        String? newTitle,
+        int? newExpReward,
+        int? newClassification,
+        DateTime? newDueDate,
+        DateTime? newStartDate,
+        DateTime? newRepeatEnd,
+        int? newReminderMinutesBefore,
+        List<TaskModel>? newTasks,
+      }) async {
 
     // Quest
     if (newTitle != null) quest.setTitle(newTitle);
 
     if (newExpReward != null) quest.setExperienceReward(newExpReward);
-
-    if (togglePin) quest.togglePinned();
 
     if (newClassification != null) quest.setClassification(newClassification);
 
@@ -207,9 +216,7 @@ class QuestService extends ChangeNotifier {
 
     if (newStartDate != null) quest.setStartDate(newStartDate);
 
-    if (newRepeatEnd != null &&
-        quest.dueDate != null &&
-        newRepeatEnd.isAfter(quest.dueDate!)) {
+    if (newRepeatEnd != null && quest.dueDate != null && newRepeatEnd.isAfter(quest.dueDate!)) {
       quest.setRepeatEnd(newRepeatEnd);
     }
 
@@ -217,43 +224,12 @@ class QuestService extends ChangeNotifier {
 
     // Tasks
     if (newTasks != null) {
-      // Reemplazar toda la lista
-      final previouslyCompleted = quest.tasks.where((t) => t.completed).map((t) => t.id).toSet();
-      _playerService.statistics.registerTasksCompleted(amount: newTasks
-            .where((task) => task.completed && !previouslyCompleted.contains(task.id))
-            .length,
-      );
       quest.setTasks(newTasks);
-    } else if (taskId != null) {
-      // Modificar una Task concreta
-      final task = quest.tasks.where((t) => t.id == taskId).firstOrNull;
-      if (task == null) return;
-      final wasCompleted = task.completed;
-      final completionChanged = quest.taskTapped(taskId, decrease: decrease);
-      if (!wasCompleted && task.completed) {
-        _playerService.statistics.registerTasksCompleted(fromOverlay: fromOverlay);
-      }
-
-      if (completionChanged) {
-        if (quest.completed) {
-          await _rewardService.grantReward(quest.experienceReward);
-          if (quest.pinned) quest.togglePinned();
-          _playerService.statistics.registerQuestCompleted(
-            quest.classification,
-            true,
-          );
-        } else {
-          await _rewardService.revokeReward(quest.experienceReward);
-          _playerService.statistics.registerQuestCompleted(
-            quest.classification,
-            false,
-          );
-        }
-      }
     }
-    await _saveAndSync();
-    await _notificationScheduler.syncQuest(quest, currentQuests: _quests);
-    await _playerAchievements.checkAchievements();
+  }
+
+  Future<void> saveChanges() {
+    return _saveAndSync();
   }
 
   @override

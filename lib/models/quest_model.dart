@@ -70,14 +70,21 @@ class QuestModel extends HiveObject {
 
   void setTitle(String newTitle) => _title = newTitle;
   void setExperienceReward(int newExperienceReward) => _experienceReward = newExperienceReward;
-  void changeCompletion() => _completed = !_completed;
   void togglePinned() => _pinned = !_pinned;
   void setClassification(int newClassification) => _classification = newClassification;
   void setDueDate(DateTime? newDueDate) => _dueDate = newDueDate;
   void setStartDate(DateTime? newStartDate) => _startDate = newStartDate;
   void setRepeatEnd(DateTime? newRepeatEnd) => _repeatEnd = newRepeatEnd;
   void setReminderMinutesBefore(int minutes) => _reminderMinutesBefore = minutes;
-  void setTasks(List<TaskModel> newTasks) => _tasks = newTasks;
+
+  void setTasks(List<TaskModel> newTasks){
+    _tasks = newTasks;
+    _updateCompletion();
+  }
+
+  void _updateCompletion() {
+    _completed = _tasks.isNotEmpty && _tasks.every((task) => task.completed);
+  }
 
   bool taskTapped(String taskId, {bool decrease = false}) {
     final task = _tasks.cast<TaskModel?>().firstWhere(
@@ -104,7 +111,7 @@ class QuestModel extends HiveObject {
       task.setCompletion();
     }
 
-    _completed = _tasks.isNotEmpty && _tasks.every((task) => task.completed);
+    _updateCompletion();
 
     return previousCompleted != _completed;
   }
