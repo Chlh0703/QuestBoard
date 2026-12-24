@@ -65,12 +65,11 @@ Future<void> runMainWindow() async {
   final notificationScheduler = QuestNotificationScheduler(notificationService);
 
   final questService = QuestService(
-    playerService,
     overlayNotifier: WindowService(),
     questRepository: HiveQuestRepository(storageService),
     notificationScheduler: notificationScheduler,
   );
-  await questService.initialize();
+  await questService.initialize(playerService.statistics.questsCreated > 0);
 
   final questController = QuestController(
     questService,

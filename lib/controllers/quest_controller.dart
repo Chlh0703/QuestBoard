@@ -58,6 +58,7 @@ class QuestController {
   Future<void> addQuest(QuestModel quest) async {
     _questService.addQuest(quest);
     _playerService.statistics.registerQuestCreated(quest.classification);
+    await _playerService.saveStatistics();
     await _finalizeQuestUpdate(quest);
   }
 
@@ -169,11 +170,20 @@ class QuestController {
 
     if (result.questChanged) {
       await _handleQuestCompletion(quest);
+    } else if (result.taskCompleted) {
+      await _playerService.saveStatistics();
     }
     await _finalizeQuestUpdate(quest);
   }
 
   Future<void> _handleQuestCompletion(QuestModel quest, {int? previousReward,  int? previousClassification,}) async {
+    _playerService.statistics.registerQuestCompleted(
+      quest.completed
+          ? quest.classification
+          : previousClassification ?? quest.classification,
+      quest.completed,
+    );
+
     if (quest.completed) {
       await _rewardService.grantReward(quest.experienceReward);
 
@@ -183,13 +193,6 @@ class QuestController {
         previousReward ?? quest.experienceReward,
       );
     }
-
-    _playerService.statistics.registerQuestCompleted(
-      quest.completed
-          ? quest.classification
-          : previousClassification ?? quest.classification,
-      quest.completed,
-    );
   }
 
   Future<void> _finalizeQuestUpdate(QuestModel quest, {bool cancelNotifications = false,}) async {

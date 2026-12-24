@@ -1,6 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:quest_board/models/task_model.dart';
-import 'package:quest_board/services/player_service.dart';
 import 'package:quest_board/services/quest_notification_scheduler.dart';
 import 'package:quest_board/services/quest_overlay_notifier.dart';
 
@@ -11,7 +10,6 @@ import '../models/tutorial_quest.dart';
 class QuestService extends ChangeNotifier {
   final QuestOverlayNotifier _overlayNotifier;
   final QuestRepository _questRepository;
-  final PlayerService _playerService;
   final QuestNotificationScheduler _notificationScheduler;
 
   final List<QuestModel> _quests = [];
@@ -21,8 +19,7 @@ class QuestService extends ChangeNotifier {
 
   static QuestService? _instance;
 
-  QuestService(
-    this._playerService,{
+  QuestService({
     required this._overlayNotifier,
     required this._questRepository,
     required this._notificationScheduler,
@@ -50,9 +47,9 @@ class QuestService extends ChangeNotifier {
     _notificationsEnabled = enabled;
   }
 
-  Future<void> initialize() async {
+  Future<void> initialize(bool hasCreatedQuests) async {
     await loadQuests();
-    if (_quests.isEmpty && _archivedQuests.isEmpty && _playerService.statistics.questsCreated == 0) {
+    if (_quests.isEmpty && _archivedQuests.isEmpty && !hasCreatedQuests) {
       _quests.add(createTutorialQuest());
       await _questRepository.saveAllQuests(_quests);
     }
@@ -76,7 +73,6 @@ class QuestService extends ChangeNotifier {
   Future<void> saveAndSync() async {
     await _questRepository.saveAllQuests(_quests);
     await _questRepository.saveArchived(_archivedQuests);
-    await _playerService.saveAndSync();
 
     await syncOverlay();
     notifyListeners();

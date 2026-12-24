@@ -28,9 +28,13 @@ class PlayerService extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> saveStatistics() async {
+    await _storage.saveStatistics(statistics);
+  }
+
   Future<void> saveAndSync() async {
     await _storage.savePlayer(player);
-    await _storage.saveStatistics(statistics);
+    await saveStatistics();
   }
 
   Future<void> addExperience(int amount) async {
