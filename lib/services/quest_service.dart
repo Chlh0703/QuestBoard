@@ -94,28 +94,31 @@ class QuestService extends ChangeNotifier {
       }
 
       if (RepeatedQuestService.shouldArchive(quest, now)) {
-        await archiveQuest(quest);
+        archiveQuest(quest);
+        await saveAndSync();
+        await _notificationScheduler.cancelQuest(quest);
         continue;
       }
 
-      final intervalsPassed = RepeatedQuestService.getMissedIntervals(
-        quest,
-        now,
-      );
+      final intervalsPassed = RepeatedQuestService.getMissedIntervals(quest, now);
 
       if (intervalsPassed == 0) continue;
 
-      if (await _playerService.takeDamage(intervalsPassed)) {
-        await _gameService.resetProgress();
-      }
+      final penalty = RepeatedQuestService.calculatePenalty(quest, intervalsPassed);
 
+      if (penalty > 0) {
+        if (await _playerService.takeDamage(penalty)) {
+          await _gameService.resetProgress();
+        }
+      }
+      quest.resetProgress();
       RepeatedQuestService.updateRepeatDates(quest, intervalsPassed);
-      await _saveAndSync();
+      await saveAndSync();
       await _notificationScheduler.syncQuest(quest, currentQuests: _quests);
     }
   }
 
-  Future<void> _saveAndSync() async {
+  Future<void> saveAndSync() async {
     await _questRepository.saveAllQuests(_quests);
     await _questRepository.saveArchived(_archivedQuests);
     await _playerService.saveAndSync();
@@ -128,42 +131,40 @@ class QuestService extends ChangeNotifier {
     return _quests.where((quest) => quest.id == questId).firstOrNull;
   }
 
-  Future<void> addQuest(QuestModel quest) async {
+  void addQuest(QuestModel quest) {
     _quests.add(quest);
-    _playerService.statistics.registerQuestCreated(quest.classification);
-    await _saveAndSync();
-    await _notificationScheduler.syncQuest(quest, currentQuests: _quests);
   }
 
-  Future<void> archiveQuest(QuestModel quest) async {
+  bool archiveQuest(QuestModel quest) {
     if (_quests.contains(quest)) {
       final questCopy = QuestModel.fromMap(quest.toMap());
       _archivedQuests.add(questCopy);
       _quests.remove(quest);
-      await _saveAndSync();
-      await _notificationScheduler.cancelQuest(quest);
+      return true;
     }
+    return false;
   }
 
-  Future<void> restoreQuest(QuestModel quest) async {
+  bool restoreQuest(QuestModel quest) {
     if (_archivedQuests.contains(quest)) {
       final questCopy = QuestModel.fromMap(quest.toMap());
       _quests.add(questCopy);
       _archivedQuests.remove(quest);
-      await _saveAndSync();
-      await _notificationScheduler.syncQuest(questCopy, currentQuests: _quests);
+      return true;
     }
+    return false;
   }
 
-  Future<void> removeArchivedQuest(QuestModel quest) async {
+  bool removeArchivedQuest(QuestModel quest) {
     if (_archivedQuests.remove(quest)) {
-      await _saveAndSync();
+      return true;
     }
+    return false;
   }
 
   Future<void> toggleQuestPin(QuestModel quest) async {
     quest.togglePinned();
-    await _saveAndSync();
+    await saveAndSync();
   }
 
   ({bool taskCompleted, bool questChanged})? toggleTask(QuestModel quest, String taskId, {bool decrease = false,}) {
@@ -196,7 +197,7 @@ class QuestService extends ChangeNotifier {
         DateTime? newRepeatEnd,
         int? newReminderMinutesBefore,
         List<TaskModel>? newTasks,
-      }) async {
+      }) {
 
     // Quest
     if (newTitle != null) quest.setTitle(newTitle);
@@ -204,6 +205,10 @@ class QuestService extends ChangeNotifier {
     if (newExpReward != null) quest.setExperienceReward(newExpReward);
 
     if (newClassification != null) quest.setClassification(newClassification);
+
+    if (newTasks != null) {
+      quest.setTasks(newTasks);
+    }
 
     if (newDueDate != null) {
       for (final task in quest.tasks) {
@@ -221,15 +226,6 @@ class QuestService extends ChangeNotifier {
     }
 
     if (newReminderMinutesBefore != null) quest.setReminderMinutesBefore(newReminderMinutesBefore);
-
-    // Tasks
-    if (newTasks != null) {
-      quest.setTasks(newTasks);
-    }
-  }
-
-  Future<void> saveChanges() {
-    return _saveAndSync();
   }
 
   @override

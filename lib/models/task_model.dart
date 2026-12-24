@@ -43,9 +43,11 @@ class TaskModel extends HiveObject {
   int? get targetCount => _targetCount;
   String? get description => _description;
 
-  void setTitle(String newTitle) {
-    _title = newTitle;
-  }
+  void setTitle(String newTitle) => _title = newTitle;
+  void setDueDate(DateTime? newDueDate) => _dueDate = newDueDate;
+  void setCurrentCount(int? newCurrentCount) => _currentCount = newCurrentCount;
+  void setTargetCount(int? newTargetCount) => _targetCount = newTargetCount;
+  void setDescription(String? newDescription) => _description = newDescription;
 
   void setCompletion({bool? newCompletion}) {
     if (newCompletion != null) {
@@ -53,22 +55,12 @@ class TaskModel extends HiveObject {
     }else {
       _completed = !_completed;
     }
-
   }
 
-  void setDueDate(DateTime? newDueDate) {
-    _dueDate = newDueDate;
-  }
-
-  void setCurrentCount(int? newCurrentCount){
-    _currentCount = newCurrentCount;
-  }
-
-  void setTargetCount(int? newTargetCount){
-    _targetCount = newTargetCount;
-  }
-
-  void setDescription(String? newDescription){
-    _description = newDescription;
+  void resetProgress() {
+    _completed = false;
+    if (_targetCount != null) {
+      _currentCount = 0;
+    }
   }
 }

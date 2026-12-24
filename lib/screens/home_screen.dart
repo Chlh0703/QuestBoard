@@ -198,7 +198,7 @@ class HomeScreen extends StatelessWidget {
 
                           // Pin / Unpin
                           onTogglePin: (quest) {
-                            questController.toggleQuestPin(quest.id);
+                            questController.toggleQuestPin(quest);
                           },
 
                           // Edit

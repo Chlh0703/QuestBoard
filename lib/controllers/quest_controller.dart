@@ -32,8 +32,10 @@ class QuestController {
     return _questService.syncOverlay();
   }
 
-  Future<void> addQuest(QuestModel quest) {
-    return _questService.addQuest(quest);
+  Future<void> addQuest(QuestModel quest) async {
+    _questService.addQuest(quest);
+    _statistics.registerQuestCreated(quest.classification);
+    await _finalizeQuestUpdate(quest);
   }
 
   Future<void> updateQuest(String questId, {
@@ -72,22 +74,26 @@ class QuestController {
 
 
 
-  Future<void> toggleQuestPin(String questId) async {
-    final quest = _questService.getQuestById(questId);
-    if (quest == null) return;
+  Future<void> toggleQuestPin(QuestModel quest) async {
     await _questService.toggleQuestPin(quest);
   }
 
-  Future<void> archiveQuest(QuestModel quest) {
-    return _questService.archiveQuest(quest);
+  Future<void> archiveQuest(QuestModel quest) async {
+    if(_questService.archiveQuest(quest)) {
+      await _finalizeQuestUpdate(quest, cancelNotifications: true);
+    }
   }
 
-  Future<void> restoreQuest(QuestModel quest) {
-    return _questService.restoreQuest(quest);
+  Future<void> restoreQuest(QuestModel quest) async {
+    if(_questService.restoreQuest(quest)) {
+      await _finalizeQuestUpdate(quest);
+    }
   }
 
-  Future<void> removeArchivedQuest(QuestModel quest) {
-    return _questService.removeArchivedQuest(quest);
+  Future<void> removeArchivedQuest(QuestModel quest) async {
+    if(_questService.removeArchivedQuest(quest)){
+      await _questService.saveAndSync();
+    }
   }
 
   Future<void> completeTask(String questId, String taskId, {
@@ -137,13 +143,17 @@ class QuestController {
     );
   }
 
-  Future<void> _finalizeQuestUpdate(QuestModel quest) async {
-    await _questService.saveChanges();
+  Future<void> _finalizeQuestUpdate(QuestModel quest, {bool cancelNotifications = false,}) async {
+    await _questService.saveAndSync();
 
-    await _notificationScheduler.syncQuest(
-      quest,
-      currentQuests: _questService.quests,
-    );
+    if (cancelNotifications) {
+      await _notificationScheduler.cancelQuest(quest);
+    } else {
+      await _notificationScheduler.syncQuest(
+        quest,
+        currentQuests: _questService.quests,
+      );
+    }
 
     await _playerAchievements.checkAchievements();
   }

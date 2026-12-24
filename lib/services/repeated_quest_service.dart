@@ -33,4 +33,15 @@ class RepeatedQuestService {
       quest.dueDate!.add(interval * intervalsPassed),
     );
   }
+
+  static int calculatePenalty(
+      QuestModel quest,
+      int intervalsPassed,
+      ) {
+    if (intervalsPassed <= 0) return 0;
+
+    return quest.completed
+        ? intervalsPassed - 1
+        : intervalsPassed;
+  }
 }

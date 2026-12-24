@@ -86,6 +86,13 @@ class QuestModel extends HiveObject {
     _completed = _tasks.isNotEmpty && _tasks.every((task) => task.completed);
   }
 
+  void resetProgress() {
+    for (final task in _tasks) {
+      task.resetProgress();
+    }
+    _updateCompletion();
+  }
+
   bool taskTapped(String taskId, {bool decrease = false}) {
     final task = _tasks.cast<TaskModel?>().firstWhere(
       (q) => q?.id == taskId,
