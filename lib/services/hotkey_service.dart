@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:hotkey_manager/hotkey_manager.dart';
 import 'package:flutter/services.dart';
 
@@ -32,20 +32,24 @@ class HotkeyService extends ChangeNotifier {
     PhysicalKeyboardKey.keyZ,
   ];
 
-  static HotKeyModifier modifierFromName(String name) =>
+  static HotKeyModifier _modifierFromName(String name) =>
       HotKeyModifier.values.firstWhere(
         (modifier) => modifier.name == name,
         orElse: () => HotKeyModifier.control,
       );
 
-  static PhysicalKeyboardKey keyFromDebugName(String name) =>
+  static PhysicalKeyboardKey _keyFromDebugName(String name) =>
       supportedKeys.firstWhere(
         (key) => key.debugName == name,
         orElse: () => PhysicalKeyboardKey.keyS,
       );
 
-  static Future<void> initialize({required VoidCallback showOverlay,}) async {
+  static Future<void> initialize({required String hotkeyModifier, required String hotkeyMainKey, required VoidCallback showOverlay,}) async {
+    modifierKey = _modifierFromName(hotkeyModifier);
+    mainKey = _keyFromDebugName(hotkeyMainKey);
+
     _showOverlay = showOverlay;
+
     await _registerHotkey();
   }
 

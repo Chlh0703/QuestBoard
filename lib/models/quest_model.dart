@@ -135,35 +135,13 @@ class QuestModel extends HiveObject {
       'startDate': _startDate?.toIso8601String(),
       'repeatEnd': _repeatEnd?.toIso8601String(),
       'reminderMinutesBefore': _reminderMinutesBefore,
-      'tasks': _tasks.map((task) {
-        return {
-          'id': task.id,
-          'title': task.title,
-          'completed': task.completed,
-          'dueDate': task.dueDate?.toIso8601String(),
-          'targetCount': task.targetCount,
-          'currentCount': task.currentCount,
-          'description': task.description,
-        };
-      }).toList(),
+      'tasks': _tasks.map((task) => task.toMap()).toList(),
     };
   }
 
   factory QuestModel.fromMap(Map<String, dynamic> map) {
     final tasks = (map['tasks'] as List<dynamic>? ?? [])
-        .map(
-          (task) => TaskModel(
-            id: task['id'],
-            title: task['title'],
-            completed: task['completed'] ?? false,
-            dueDate: task['dueDate'] != null
-                ? DateTime.parse(task['dueDate'])
-                : null,
-            targetCount: task['targetCount'],
-            currentCount: task['currentCount'],
-            description: task['description'],
-          ),
-        )
+        .map((task) => TaskModel.fromMap(Map<String, dynamic>.from(task)))
         .toList();
     return QuestModel(
       id: map['id'],

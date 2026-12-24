@@ -53,8 +53,6 @@ Future<void> runMainWindow() async {
   final configuration = await configurationService.loadConfiguration();
 
   PaletteService.initialize(configuration.paletteId);
-  HotkeyService.modifierKey = HotkeyService.modifierFromName(configuration.hotkeyModifier);
-  HotkeyService.mainKey = HotkeyService.keyFromDebugName(configuration.hotkeyMainKey);
   QuestService.initializeNotificationsEnabled(configuration.notificationsEnabled,);
 
   final playerAchievements = PlayerAchievements(statistics: playerService.statistics,);
@@ -68,7 +66,6 @@ Future<void> runMainWindow() async {
 
   final questService = QuestService(
     playerService,
-    gameService: gameService,
     overlayNotifier: WindowService(),
     questRepository: HiveQuestRepository(storageService),
     notificationScheduler: notificationScheduler,
@@ -78,21 +75,27 @@ Future<void> runMainWindow() async {
   final questController = QuestController(
     questService,
     rewardService: rewardService,
-    statistics: playerService.statistics,
+    playerService: playerService,
+    gameService: gameService,
     playerAchievements: playerAchievements,
     notificationScheduler: notificationScheduler,
   );
+  await questController.initialize();
 
   await WindowService.setupMainWindow();
   await WindowService.initializeMainReceiver(questController);
   await WindowService.prepareOverlay(configuration.alwaysOnTop);
 
-  await HotkeyService.initialize(showOverlay: () async {
-    if (await WindowService.showOverlay(questController)) {
-      playerService.statistics.registerOverlayShown();
-      await storageService.saveStatistics(playerService.statistics);
-    }
-  });
+  await HotkeyService.initialize(
+    hotkeyModifier: configuration.hotkeyModifier,
+    hotkeyMainKey: configuration.hotkeyMainKey,
+    showOverlay: () async {
+      if (await WindowService.showOverlay(questController)) {
+        playerService.statistics.registerOverlayShown();
+        await storageService.saveStatistics(playerService.statistics);
+      }
+    },
+  );
 
   runApp(
     QuestBoardApp(

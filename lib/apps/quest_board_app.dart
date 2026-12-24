@@ -9,7 +9,7 @@ import '../theme/quest_board_palette.dart';
 import '../screens/home_screen.dart';
 import '../services/player_achievements.dart';
 
-class QuestBoardApp extends StatelessWidget {
+class QuestBoardApp extends StatefulWidget {
   final QuestController questController;
   final PlayerService playerService;
   final PlayerAchievements playerAchievements;
@@ -24,6 +24,17 @@ class QuestBoardApp extends StatelessWidget {
   });
 
   @override
+  State<QuestBoardApp> createState() => _QuestBoardAppState();
+}
+
+class _QuestBoardAppState extends State<QuestBoardApp> {
+  @override
+  void dispose() {
+    widget.questController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<QuestBoardPalette>(
       valueListenable: PaletteService.changes,
@@ -35,10 +46,10 @@ class QuestBoardApp extends StatelessWidget {
             materialTheme: palette.theme,
             debugShowCheckedModeBanner: false,
             home: HomeScreen(
-              questController: questController,
-              playerService: playerService,
-              playerAchievements: playerAchievements,
-              gameService: gameService,
+              questController: widget.questController,
+              playerService: widget.playerService,
+              playerAchievements: widget.playerAchievements,
+              gameService: widget.gameService,
             ),
           ),
         );

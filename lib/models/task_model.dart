@@ -63,4 +63,28 @@ class TaskModel extends HiveObject {
       _currentCount = 0;
     }
   }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'title': _title,
+      'completed': completed,
+      'dueDate': _dueDate?.toIso8601String(),
+      'targetCount': _targetCount,
+      'currentCount': _currentCount,
+      'description': _description,
+    };
+  }
+
+  factory TaskModel.fromMap(Map<String, dynamic> map) {
+    return TaskModel(
+      id: map['id'],
+      title: map['title'],
+      completed: map['completed'] ?? false,
+      dueDate: map['dueDate'] != null ? DateTime.parse(map['dueDate']) : null,
+      targetCount: map['targetCount'],
+      currentCount: map['currentCount'],
+      description: map['description'],
+    );
+  }
 }

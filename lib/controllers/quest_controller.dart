@@ -1,32 +1,55 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
-import '../models/player_statistics.dart';
+import 'dart:async';
+
 import '../models/quest_model.dart';
 import '../models/task_model.dart';
 import '../services/player_achievements.dart';
 import '../services/quest_notification_scheduler.dart';
 import '../services/quest_service.dart';
 import '../services/reward_service.dart';
+import '../services/player_service.dart';
+import '../services/game_service.dart';
+import '../services/repeated_quest_service.dart';
+
 
 class QuestController {
+  Timer? _repeatTimer;
+  bool _isUpdatingRepeatedQuests = false;
+
   final QuestService _questService;
   final RewardService _rewardService;
-  final PlayerStatistics _statistics;
+  final PlayerService _playerService;
+  final GameService _gameService;
   final PlayerAchievements _playerAchievements;
   final QuestNotificationScheduler _notificationScheduler;
 
-  QuestController(
-      this._questService, {
+  QuestController(this._questService, {
         required this._rewardService,
-        required this._statistics,
+        required this._playerService,
+        required this._gameService,
         required this._playerAchievements,
         required this._notificationScheduler,
       });
 
   List<QuestModel> get quests => _questService.quests;
   List<QuestModel> get archivedQuests => _questService.archivedQuests;
-
   Listenable get listenable => _questService;
+
+  Future<void> initialize() async {
+    _repeatTimer?.cancel();
+    await _updateRepeatedQuests();
+    _repeatTimer = Timer.periodic(const Duration(minutes: 1), (_) async {
+        if (_isUpdatingRepeatedQuests) return;
+        _isUpdatingRepeatedQuests = true;
+        try {
+          await _updateRepeatedQuests();
+        } finally {
+          _isUpdatingRepeatedQuests = false;
+        }
+      },
+    );
+  }
 
   Future<void> syncOverlay() {
     return _questService.syncOverlay();
@@ -34,7 +57,7 @@ class QuestController {
 
   Future<void> addQuest(QuestModel quest) async {
     _questService.addQuest(quest);
-    _statistics.registerQuestCreated(quest.classification);
+    _playerService.statistics.registerQuestCreated(quest.classification);
     await _finalizeQuestUpdate(quest);
   }
 
@@ -72,7 +95,34 @@ class QuestController {
     await _finalizeQuestUpdate(quest);
   }
 
+  Future<void> _updateRepeatedQuests() async {
+    final now = DateTime.now();
 
+    for (final quest in quests.where((quest) => quest.classification == 3).toList()) {
+      if (quest.startDate == null || quest.dueDate == null) continue;
+
+      if (RepeatedQuestService.shouldArchive(quest, now)) {
+        await archiveQuest(quest);
+        continue;
+      }
+
+      final intervalsPassed = RepeatedQuestService.getMissedIntervals(quest, now);
+
+      if (intervalsPassed == 0) continue;
+
+      final penalty = RepeatedQuestService.calculatePenalty(quest, intervalsPassed);
+
+      if (penalty > 0) {
+        if (await _playerService.takeDamage(penalty)) {
+          await _gameService.resetProgress();
+        }
+      }
+
+      quest.resetProgress();
+      RepeatedQuestService.updateRepeatDates(quest, intervalsPassed);
+      await _finalizeQuestUpdate(quest);
+    }
+  }
 
   Future<void> toggleQuestPin(QuestModel quest) async {
     await _questService.toggleQuestPin(quest);
@@ -112,7 +162,7 @@ class QuestController {
     if (result == null) return;
 
     if (result.taskCompleted) {
-      _statistics.registerTasksCompleted(
+      _playerService.statistics.registerTasksCompleted(
         fromOverlay: fromOverlay,
       );
     }
@@ -122,7 +172,6 @@ class QuestController {
     }
     await _finalizeQuestUpdate(quest);
   }
-
 
   Future<void> _handleQuestCompletion(QuestModel quest, {int? previousReward,  int? previousClassification,}) async {
     if (quest.completed) {
@@ -135,7 +184,7 @@ class QuestController {
       );
     }
 
-    _statistics.registerQuestCompleted(
+    _playerService.statistics.registerQuestCompleted(
       quest.completed
           ? quest.classification
           : previousClassification ?? quest.classification,
@@ -157,4 +206,6 @@ class QuestController {
 
     await _playerAchievements.checkAchievements();
   }
+
+  void dispose() { _repeatTimer?.cancel(); }
 }
