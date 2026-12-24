@@ -35,9 +35,13 @@ class QuestController {
   List<QuestModel> get quests => _questService.quests;
   List<QuestModel> get archivedQuests => _questService.archivedQuests;
   Listenable get listenable => _questService;
+  bool get notificationsEnabled => _notificationScheduler.enabled;
 
-  Future<void> initialize() async {
+  Future<void> initialize({required bool notificationsEnabled}) async {
     _repeatTimer?.cancel();
+
+    await _notificationScheduler.setEnabled(notificationsEnabled, quests,);
+
     await _updateRepeatedQuests();
     _repeatTimer = Timer.periodic(const Duration(minutes: 1), (_) async {
         if (_isUpdatingRepeatedQuests) return;
@@ -208,6 +212,10 @@ class QuestController {
     }
 
     await _playerAchievements.checkAchievements();
+  }
+
+  Future<void> setNotificationsEnabled(bool enabled) async {
+    await _notificationScheduler.setEnabled(enabled, quests,);
   }
 
   void dispose() { _repeatTimer?.cancel(); }

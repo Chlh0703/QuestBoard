@@ -1,3 +1,4 @@
+import '../controllers/quest_controller.dart';
 import '../widgets/quest_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shad;
@@ -9,13 +10,12 @@ import 'package:quest_board/services/hotkey_service.dart';
 
 import '../controllers/overlay_controller.dart';
 import '../services/configuration_service.dart';
-import '../services/quest_service.dart';
 
-void showConfigurationDialog(BuildContext context) {
+void showConfigurationDialog(BuildContext context, {required QuestController questController,}) {
   HotKeyModifier savedModifier = HotkeyService.modifierKey;
   PhysicalKeyboardKey savedKey = HotkeyService.mainKey;
   bool savedAlwaysOnTop = OverlayController.alwaysOnTop;
-  bool savedNotifications = QuestService.notificationsEnabled;
+  bool savedNotifications = questController.notificationsEnabled;
   QuestBoardPalette savedPalette = PaletteService.palette;
   HotKeyModifier selectedModifier = savedModifier;
   PhysicalKeyboardKey selectedKey = savedKey;
@@ -107,6 +107,7 @@ void showConfigurationDialog(BuildContext context) {
                   savedAlwaysOnTop = onTop;
                 }
                 if (notifications != savedNotifications) {
+                  await questController.setNotificationsEnabled(notifications);
                   await configurationService.setNotificationsEnabled(notifications);
                   savedNotifications = notifications;
                 }

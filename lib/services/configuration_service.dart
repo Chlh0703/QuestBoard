@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 import 'package:hotkey_manager/hotkey_manager.dart';
-import 'package:quest_board/services/quest_service.dart';
 import 'package:quest_board/models/configuration_model.dart';
 
 import '../theme/quest_board_palette.dart';
@@ -34,36 +33,21 @@ class ConfigurationService {
     required HotKeyModifier modifier,
     required PhysicalKeyboardKey key,
   }) async {
-    try {
       await HotkeyService.updateHotkey(modifier: modifier, key: key);
       await _updateConfiguration((configuration) {
         configuration.hotkeyModifier = modifier.name;
         configuration.hotkeyMainKey = key.debugName ?? key.keyLabel;
       });
-    } catch (error) {
-      throw Exception('Failed to update the keyboard shortcut: $error');
-    }
   }
 
   Future<void> setOverlayAlwaysOnTop(bool alwaysOnTop) async {
-    try {
-      await WindowService.setOverlayAlwaysOnTop(alwaysOnTop);
-      await _updateConfiguration((configuration) {
-        configuration.alwaysOnTop = alwaysOnTop;
-      });
-    } catch (error) {
-      throw Exception('Failed to set Overlay status: $error');
-    }
+    await WindowService.setOverlayAlwaysOnTop(alwaysOnTop);
+    await _updateConfiguration((configuration) {configuration.alwaysOnTop = alwaysOnTop;});
   }
 
   Future<void> setNotificationsEnabled(bool enabled) async {
-    try {
-      await QuestService.setNotificationsEnabled(enabled);
-      await _updateConfiguration((configuration) {
-        configuration.notificationsEnabled = enabled;
-      });
-    } catch (error) {
-      throw Exception('Failed to update notification state: $error');
-    }
+    await _updateConfiguration((configuration) {
+      configuration.notificationsEnabled = enabled;
+    });
   }
 }

@@ -1,6 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:quest_board/models/task_model.dart';
-import 'package:quest_board/services/quest_notification_scheduler.dart';
 import 'package:quest_board/services/quest_overlay_notifier.dart';
 
 import '../repositories/quest_repository.dart';
@@ -10,42 +9,17 @@ import '../models/tutorial_quest.dart';
 class QuestService extends ChangeNotifier {
   final QuestOverlayNotifier _overlayNotifier;
   final QuestRepository _questRepository;
-  final QuestNotificationScheduler _notificationScheduler;
 
   final List<QuestModel> _quests = [];
   final List<QuestModel> _archivedQuests = [];
 
-  static bool _notificationsEnabled = true;
-
-  static QuestService? _instance;
-
   QuestService({
     required this._overlayNotifier,
     required this._questRepository,
-    required this._notificationScheduler,
-  }){
-    _instance = this;
-  }
+  });
 
   List<QuestModel> get quests => List.unmodifiable(_quests);
   List<QuestModel> get archivedQuests => List.unmodifiable(_archivedQuests);
-  static bool get notificationsEnabled => _notificationsEnabled;
-
-  static void initializeNotificationsEnabled(bool enabled) {
-    _notificationsEnabled = enabled;
-  }
-
-  static Future<void> setNotificationsEnabled(bool enabled) async {
-    if (enabled == _notificationsEnabled) return;
-
-    final service = _instance;
-    if (service == null) {
-      throw StateError('QuestService aún no se ha creado.');
-    }
-
-    await service._notificationScheduler.setEnabled(enabled, service._quests);
-    _notificationsEnabled = enabled;
-  }
 
   Future<void> initialize(bool hasCreatedQuests) async {
     await loadQuests();
@@ -53,7 +27,6 @@ class QuestService extends ChangeNotifier {
       _quests.add(createTutorialQuest());
       await _questRepository.saveAllQuests(_quests);
     }
-    await _notificationScheduler.setEnabled(_notificationsEnabled, _quests);
   }
 
   Future<void> loadQuests() async {

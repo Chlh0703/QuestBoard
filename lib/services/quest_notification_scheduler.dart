@@ -18,6 +18,8 @@ class QuestNotificationScheduler {
   static const int _questIdMask = 0x3fffffff;
   static const String _payloadPrefix = 'quest-task-reminder:';
 
+  bool get enabled => _enabled;
+
   int _notificationIdForTask(QuestModel quest, TaskModel task) {
     // Hash proveniente de FNV-1a
     final taskKey = '${quest.id}:${task.id}';

@@ -183,7 +183,7 @@ class HomeScreen extends StatelessWidget {
                               density: shad.ButtonDensity.icon,
                               icon: const Icon(shad.LucideIcons.settings,),
                               onPressed: () {
-                                showConfigurationDialog(context);
+                                showConfigurationDialog(context, questController: questController);
                               },
                             ),
                           ),

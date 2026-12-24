@@ -53,7 +53,6 @@ Future<void> runMainWindow() async {
   final configuration = await configurationService.loadConfiguration();
 
   PaletteService.initialize(configuration.paletteId);
-  QuestService.initializeNotificationsEnabled(configuration.notificationsEnabled,);
 
   final playerAchievements = PlayerAchievements(statistics: playerService.statistics,);
   await playerAchievements.initialize();
@@ -67,7 +66,6 @@ Future<void> runMainWindow() async {
   final questService = QuestService(
     overlayNotifier: WindowService(),
     questRepository: HiveQuestRepository(storageService),
-    notificationScheduler: notificationScheduler,
   );
   await questService.initialize(playerService.statistics.questsCreated > 0);
 
@@ -79,7 +77,7 @@ Future<void> runMainWindow() async {
     playerAchievements: playerAchievements,
     notificationScheduler: notificationScheduler,
   );
-  await questController.initialize();
+  await questController.initialize(notificationsEnabled: configuration.notificationsEnabled,);
 
   await WindowService.setupMainWindow();
   await WindowService.initializeMainReceiver(questController);
