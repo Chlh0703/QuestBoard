@@ -1,4 +1,3 @@
-
 import 'dart:math';
 
 import '../models/game_constants.dart';
@@ -76,7 +75,7 @@ class GameService {
     // Agafar segons el nivel aixi es consistent
     final random = Random(levelNumber * GameConstants.brushCombinations + brushCode);
     final generationTaps = levelInSeries(levelNumber);
-    final generationClicks = generationTaps + random.nextInt((generationTaps * 2) - generationTaps + 1);
+    final generationClicks = generationTaps + random.nextInt(generationTaps + 1);
 
     var randomTarget = List<int>.filled(GameConstants.boardCellCount, 0);
 

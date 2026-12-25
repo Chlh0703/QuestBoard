@@ -94,7 +94,7 @@ Future<void> showGameDialog(
                                       'Energy ${gameController.energyRemaining}',
                                     ),
                                     Text(
-                                      'Optimal clicks: ${gameController.generationClicks} · '
+                                      'Generation clicks: ${gameController.generationClicks} · '
                                       'Clicks used: ${gameController.clicksUsed}',
                                     ),
                                   ],

@@ -9,7 +9,6 @@ import '../services/quest_notification_scheduler.dart';
 import '../services/quest_service.dart';
 import '../services/reward_service.dart';
 import '../services/player_service.dart';
-import 'game_controller.dart';
 import '../services/repeated_quest_service.dart';
 
 
@@ -20,14 +19,14 @@ class QuestController {
   final QuestService _questService;
   final RewardService _rewardService;
   final PlayerService _playerService;
-  final GameController _gameController;
+  final Future<void> Function() _resetGameProgress;
   final PlayerAchievements _playerAchievements;
   final QuestNotificationScheduler _notificationScheduler;
 
   QuestController(this._questService, {
         required this._rewardService,
         required this._playerService,
-        required this._gameController,
+        required this._resetGameProgress,
         required this._playerAchievements,
         required this._notificationScheduler,
       });
@@ -119,7 +118,7 @@ class QuestController {
 
       if (penalty > 0) {
         if (await _playerService.takeDamage(penalty)) {
-          await _gameController.resetProgress();
+          await _resetGameProgress();
         }
       }
 

@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 
 import '../models/game_model.dart';
 import '../models/player_statistics.dart';
-import '../models/game_constants.dart';
 import '../services/game_service.dart';
 import '../services/storage_service.dart';
 
@@ -29,8 +28,8 @@ class GameController extends ChangeNotifier {
   int get clicksUsed => _game.clicksUsed;
   int get generationClicks => _generationClicks;
   int get energyRemaining => _game.energyRemaining;
-  List<int> get brush => List.unmodifiable(_game.brush);
-  List<int> get board => List.unmodifiable(_game.board);
+  List<int> get brush => _game.brush;
+  List<int> get board => _game.board;
   List<int> get target => _target;
   bool get isSolved => _gameService.matches(_game.board, _target);
 
@@ -66,15 +65,14 @@ class GameController extends ChangeNotifier {
     if (isSolved) return;
     if (energyRemaining <= 0) return;
 
-    _game.board = _gameService.applyBrush(
+    final newBoard = _gameService.applyBrush(
       _game.board,
       row,
       column,
       _game.brush,
       stateCount,
     );
-    _game.useEnergy();
-    _game.clicksUsed++;
+    _game.applyMove(newBoard);
     _statistics.updateEnergySpent(_game.energyUsed);
     if (isSolved) _statistics.registerLevelSolved();
     notifyListeners();
@@ -89,50 +87,42 @@ class GameController extends ChangeNotifier {
     await _storage.saveGame(_game);
   }
 
-  Future<void> resetProgress() async {
-    _ensureInitialized();
-    _game.levelNumber = 1;
-    _game.brush = _gameService.createRandomBrush();
-    _generateTarget();
-    await restartLevel();
-  }
-
   Future<void> restartLevel() async {
     _ensureInitialized();
-    _game.clicksUsed = 0;
-    _game.board = List<int>.filled(GameConstants.boardCellCount, 0);
+    _game.resetBoard();
     notifyListeners();
     await _storage.saveGame(_game);
+  }
+
+  Future<void> _startLevel(int newLevel) async {
+    _game.startLevel(newLevel, _gameService.createRandomBrush(),);
+
+    _generateTarget();
+    notifyListeners();
+    await _storage.saveGame(_game);
+  }
+
+  Future<void> resetProgress() async {
+    _ensureInitialized();
+    await _startLevel(1);
   }
 
   Future<void> forfeitLevel() async {
     _ensureInitialized();
-    _game.levelNumber = forfeitTargetLevel;
-    _game.clicksUsed = 0;
-    _game.board = List<int>.filled(GameConstants.boardCellCount, 0);
-    _game.brush = _gameService.createRandomBrush();
-    _generateTarget();
-    notifyListeners();
-    await _storage.saveGame(_game);
+    await _startLevel(forfeitTargetLevel);
   }
 
   Future<bool> advanceToNextLevel() async {
     _ensureInitialized();
     if (!isSolved || isLastLevel) return false;
 
-    _game.levelNumber++;
-    _game.brush = _gameService.createRandomBrush();
-    _generateTarget();
-    _game.clicksUsed = 0;
-    _game.board = List<int>.filled(GameConstants.boardCellCount, 0);
-    notifyListeners();
-    await _storage.saveGame(_game);
+    await _startLevel(levelNumber + 1);
     return true;
   }
 
   void _ensureInitialized() {
     if (!_initialized) {
-      throw StateError('GameService.initialize() must be called first.');
+      throw StateError('GameController.initialize() must be called first.');
     }
   }
 }

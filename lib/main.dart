@@ -55,7 +55,7 @@ Future<void> runMainWindow() async {
   );
   await gameController.initialize();
   // Just wanted to play xD
-  // gameService.addEnergy(100000);
+  // gameController.addEnergy(100000);
   final configurationService = ConfigurationService(storageService);
   final configuration = await configurationService.loadConfiguration();
 
@@ -67,7 +67,7 @@ Future<void> runMainWindow() async {
   final notificationService = NotificationService();
   await notificationService.initialize();
 
-  final rewardService = RewardService(playerService, gameController);
+  final rewardService = RewardService(playerService, gameController.addEnergy);
   final notificationScheduler = QuestNotificationScheduler(notificationService);
 
   final questService = QuestService(
@@ -80,7 +80,7 @@ Future<void> runMainWindow() async {
     questService,
     rewardService: rewardService,
     playerService: playerService,
-    gameController: gameController,
+    resetGameProgress: gameController.resetProgress,
     playerAchievements: playerAchievements,
     notificationScheduler: notificationScheduler,
   );
