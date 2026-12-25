@@ -13,14 +13,14 @@ class QuestBoardApp extends StatefulWidget {
   final QuestController questController;
   final PlayerService playerService;
   final PlayerAchievements playerAchievements;
-  final GameController gameService;
+  final GameController gameController;
 
   const QuestBoardApp({
     super.key,
     required this.questController,
     required this.playerService,
     required this.playerAchievements,
-    required this.gameService,
+    required this.gameController,
   });
 
   @override
@@ -49,7 +49,7 @@ class _QuestBoardAppState extends State<QuestBoardApp> {
               questController: widget.questController,
               playerService: widget.playerService,
               playerAchievements: widget.playerAchievements,
-              gameService: widget.gameService,
+              gameController: widget.gameController,
             ),
           ),
         );

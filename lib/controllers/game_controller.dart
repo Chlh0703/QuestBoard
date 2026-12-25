@@ -9,16 +9,16 @@ import '../services/storage_service.dart';
 class GameController extends ChangeNotifier {
   final StorageService _storage;
   final PlayerStatistics _statistics;
+  final GameService _gameService;
 
   late GameModel _game;
-  final GameService _gameService = GameService();
 
   late List<int> _target;
   late int _generationClicks;
 
   bool _initialized = false;
 
-  GameController(this._storage, this._statistics);
+  GameController(this._storage, this._statistics, this._gameService);
 
   int get levelNumber => _game.levelNumber;
   int get seriesNumber => _gameService.seriesNumber(levelNumber);

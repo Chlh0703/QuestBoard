@@ -20,14 +20,14 @@ class QuestController {
   final QuestService _questService;
   final RewardService _rewardService;
   final PlayerService _playerService;
-  final GameController _gameService;
+  final GameController _gameController;
   final PlayerAchievements _playerAchievements;
   final QuestNotificationScheduler _notificationScheduler;
 
   QuestController(this._questService, {
         required this._rewardService,
         required this._playerService,
-        required this._gameService,
+        required this._gameController,
         required this._playerAchievements,
         required this._notificationScheduler,
       });
@@ -119,7 +119,7 @@ class QuestController {
 
       if (penalty > 0) {
         if (await _playerService.takeDamage(penalty)) {
-          await _gameService.resetProgress();
+          await _gameController.resetProgress();
         }
       }
 

@@ -1,3 +1,4 @@
+import 'package:quest_board/services/game_service.dart';
 import 'package:quest_board/services/windows_log.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:window_manager/window_manager.dart';
@@ -45,8 +46,14 @@ Future<void> runMainWindow() async {
   final playerService = PlayerService();
   await playerService.initialize();
 
-  final gameService = GameController(storageService, playerService.statistics);
-  await gameService.initialize();
+  final gameService = GameService();
+
+  final gameController = GameController(
+    storageService,
+    playerService.statistics,
+    gameService,
+  );
+  await gameController.initialize();
   // Just wanted to play xD
   // gameService.addEnergy(100000);
   final configurationService = ConfigurationService(storageService);
@@ -60,7 +67,7 @@ Future<void> runMainWindow() async {
   final notificationService = NotificationService();
   await notificationService.initialize();
 
-  final rewardService = RewardService(playerService, gameService);
+  final rewardService = RewardService(playerService, gameController);
   final notificationScheduler = QuestNotificationScheduler(notificationService);
 
   final questService = QuestService(
@@ -73,7 +80,7 @@ Future<void> runMainWindow() async {
     questService,
     rewardService: rewardService,
     playerService: playerService,
-    gameService: gameService,
+    gameController: gameController,
     playerAchievements: playerAchievements,
     notificationScheduler: notificationScheduler,
   );
@@ -99,7 +106,7 @@ Future<void> runMainWindow() async {
       questController: questController,
       playerService: playerService,
       playerAchievements: playerAchievements,
-      gameService: gameService,
+      gameController: gameController,
     ),
   );
 }

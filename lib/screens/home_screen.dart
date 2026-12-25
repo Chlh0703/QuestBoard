@@ -20,14 +20,14 @@ class HomeScreen extends StatelessWidget {
   final QuestController questController;
   final PlayerService playerService;
   final PlayerAchievements playerAchievements;
-  final GameController gameService;
+  final GameController gameController;
 
   const HomeScreen({
     super.key,
     required this.questController,
     required this.playerService,
     required this.playerAchievements,
-    required this.gameService,
+    required this.gameController,
   });
 
   @override
@@ -89,7 +89,7 @@ class HomeScreen extends StatelessWidget {
                                 }
                                 await showGameDialog(
                                   context,
-                                  gameController: gameService,
+                                  gameController: gameController,
                                 );
                               },
                             ),
