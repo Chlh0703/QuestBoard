@@ -10,7 +10,7 @@ import 'package:quest_board/services/player_achievements.dart';
 import 'package:quest_board/services/player_service.dart';
 import 'package:quest_board/services/quest_notification_scheduler.dart';
 import 'package:quest_board/services/storage_service.dart';
-import 'package:quest_board/services/game_service.dart';
+import 'package:quest_board/controllers/game_controller.dart';
 
 import 'services/palette_service.dart';
 import 'services/reward_service.dart';
@@ -45,7 +45,7 @@ Future<void> runMainWindow() async {
   final playerService = PlayerService();
   await playerService.initialize();
 
-  final gameService = GameService(storageService, playerService.statistics);
+  final gameService = GameController(storageService, playerService.statistics);
   await gameService.initialize();
   // Just wanted to play xD
   // gameService.addEnergy(100000);

@@ -1,5 +1,7 @@
 import 'package:hive/hive.dart';
 
+import 'game_constants.dart';
+
 part 'game_model.g.dart';
 
 @HiveType(typeId: 6)
@@ -29,10 +31,14 @@ class GameModel extends HiveObject {
     this.clicksUsed = 0,
     this.energyUsed = 0,
     this.energyRemaining = 0,
-  }) : board = List<int>.of(board ?? List<int>.filled(36, 0)),
+  }) : board = List<int>.of(board ?? List<int>.filled(GameConstants.boardCellCount, 0)),
        brush = List<int>.of(brush ?? _centerBrush());
 
-  static List<int> _centerBrush() => [0, 0, 0, 0, 1, 0, 0, 0, 0];
+  static List<int> _centerBrush() {
+    final brush = List<int>.filled(GameConstants.brushCellCount, 0);
+    brush[brush.length ~/ 2] = 1;
+    return brush;
+  }
 
   void useEnergy() {
     energyUsed++;

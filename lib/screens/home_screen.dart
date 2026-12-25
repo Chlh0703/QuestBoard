@@ -4,7 +4,7 @@ import '../theme/quest_board_palette.dart';
 import 'package:quest_board/services/player_service.dart';
 
 import '../controllers/quest_controller.dart';
-import '../services/game_service.dart';
+import '../controllers/game_controller.dart';
 import '../dialogs/achievements_dialog.dart';
 import '../dialogs/configuration_dialog.dart';
 import '../services/player_achievements.dart';
@@ -20,7 +20,7 @@ class HomeScreen extends StatelessWidget {
   final QuestController questController;
   final PlayerService playerService;
   final PlayerAchievements playerAchievements;
-  final GameService gameService;
+  final GameController gameService;
 
   const HomeScreen({
     super.key,
@@ -89,7 +89,7 @@ class HomeScreen extends StatelessWidget {
                                 }
                                 await showGameDialog(
                                   context,
-                                  gameService: gameService,
+                                  gameController: gameService,
                                 );
                               },
                             ),

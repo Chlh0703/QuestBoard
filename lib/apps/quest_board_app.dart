@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_flutter_material/shadcn_flutter_material.dart' show MaterialShadcnApp;
 import 'package:quest_board/controllers/quest_controller.dart';
 import 'package:quest_board/services/player_service.dart';
-import 'package:quest_board/services/game_service.dart';
+import 'package:quest_board/controllers/game_controller.dart';
 
 import '../services/palette_service.dart';
 import '../theme/quest_board_palette.dart';
@@ -13,7 +13,7 @@ class QuestBoardApp extends StatefulWidget {
   final QuestController questController;
   final PlayerService playerService;
   final PlayerAchievements playerAchievements;
-  final GameService gameService;
+  final GameController gameService;
 
   const QuestBoardApp({
     super.key,

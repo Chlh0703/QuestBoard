@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shad;
 
+import '../models/game_constants.dart';
+
 Future<bool?> showGameMainMenuDialog(BuildContext context) {
   return showDialog<bool>(
     context: context,
@@ -38,7 +40,7 @@ Future<bool?> showGameMainMenuDialog(BuildContext context) {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 12),
-                const Text('2 series · 15 levels each'),
+                const Text('${GameConstants.seriesCount} series · ${GameConstants.levelsPerSeries} levels each',),
               ],
             ),
           ),

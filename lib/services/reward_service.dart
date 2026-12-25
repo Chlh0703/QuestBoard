@@ -1,10 +1,10 @@
 import 'package:quest_board/services/player_service.dart';
 
-import 'game_service.dart';
+import '../controllers/game_controller.dart';
 
 class RewardService {
   final PlayerService _playerService;
-  final GameService _gameService;
+  final GameController _gameService;
 
   RewardService(this._playerService, this._gameService);
 

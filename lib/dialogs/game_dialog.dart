@@ -1,26 +1,25 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shad;
 
-import '../services/game_service.dart';
+import '../controllers/game_controller.dart';
+import '../models/game_constants.dart';
 
 Future<void> showGameDialog(
   BuildContext context, {
-  required GameService gameService,
+  required GameController gameController,
 }) {
   const binaryColors = [Colors.white, Colors.amber];
   const colorCycle = [Colors.white, Colors.red, Colors.green, Colors.blue,];
 
   Future<void> continueGame(BuildContext context) async {
-    if (!await gameService.advanceToNextLevel() && context.mounted) {
+    if (!await gameController.advanceToNextLevel() && context.mounted) {
       Navigator.of(context).pop();
     }
   }
 
   Future<void> confirmForfeit(BuildContext context) async {
-    final targetLevel = gameService.levelNumber > 3
-        ? gameService.levelNumber - 3
-        : 1;
-    final levelsBack = gameService.levelNumber - targetLevel;
+    final targetLevel = gameController.forfeitTargetLevel;
+    final levelsBack = gameController.levelNumber - targetLevel;
     final consequence = levelsBack == 0
         ? 'You are already at level 1, so this will restart it.'
         : 'You will go back $levelsBack levels to level $targetLevel.';
@@ -50,7 +49,7 @@ Future<void> showGameDialog(
     );
 
     if (confirmed == true) {
-      await gameService.forfeitLevel();
+      await gameController.forfeitLevel();
     }
   }
 
@@ -64,11 +63,11 @@ Future<void> showGameDialog(
           constraints: const BoxConstraints(maxWidth: 900, maxHeight: 650),
           child: LayoutBuilder(
             builder: (context, bounds) => AnimatedBuilder(
-              animation: gameService,
+              animation: gameController,
               builder: (context, child) {
-                final target = gameService.target;
-                final brush = gameService.brush;
-                final colors = gameService.stateCount == 2 ? binaryColors : colorCycle;
+                final target = gameController.target;
+                final brush = gameController.brush;
+                final colors = gameController.stateCount == 2 ? binaryColors : colorCycle;
 
                 return shad.AlertDialog(
                   padding: EdgeInsets.zero,
@@ -90,13 +89,13 @@ Future<void> showGameDialog(
                                       style: Theme.of(context).textTheme.headlineSmall,
                                     ),
                                     Text(
-                                      'Series ${gameService.seriesNumber} · '
-                                      'Level ${gameService.levelInSeries} / 15 · '
-                                      'Energy ${gameService.energyRemaining}',
+                                      'Series ${gameController.seriesNumber} · '
+                                      'Level ${gameController.levelInSeries} / ${GameConstants.levelsPerSeries} · '
+                                      'Energy ${gameController.energyRemaining}',
                                     ),
                                     Text(
-                                      'Optimal clicks: ${gameService.optimalClicks} · '
-                                      'Clicks used: ${gameService.clicksUsed}',
+                                      'Optimal clicks: ${gameController.generationClicks} · '
+                                      'Clicks used: ${gameController.clicksUsed}',
                                     ),
                                   ],
                                 ),
@@ -110,12 +109,12 @@ Future<void> showGameDialog(
                                       defaultColumnWidth: const FixedColumnWidth(14),
                                       border: TableBorder.all(color: Theme.of(context).dividerColor),
                                       children: [
-                                        for (var row = 0; row < 3; row++)
+                                        for (var row = 0; row < GameConstants.brushWidth; row++)
                                           TableRow(children: [
-                                            for (var col = 0; col < 3; col++)
+                                            for (var col = 0; col < GameConstants.brushWidth; col++)
                                               Container(
                                                 height: 14,
-                                                color: brush[row * 3 + col] == 1
+                                                color: brush[row * GameConstants.brushWidth + col] == 1
                                                     ? Theme.of(context).colorScheme.primary
                                                     : Theme.of(context).colorScheme.surface,
                                               ),
@@ -144,9 +143,9 @@ Future<void> showGameDialog(
                                 const SizedBox(width: 28),
                                 _BoardPanel(
                                   title: 'Your board',
-                                  cells: gameService.board,
+                                  cells: gameController.board,
                                   colors: colors,
-                                  onTap: gameService.tapCell,
+                                  onTap: gameController.tapCell,
                                 ),
                               ],
                             ),
@@ -155,7 +154,7 @@ Future<void> showGameDialog(
                           Row(
                             children: [
                               shad.OutlineButton(
-                                onPressed: gameService.restartLevel,
+                                onPressed: gameController.restartLevel,
                                 leading: const Icon(shad.LucideIcons.rotateCcw),
                                 child: const Text('Restart'),
                               ),
@@ -166,24 +165,22 @@ Future<void> showGameDialog(
                                 child: const Text('Forfeit'),
                               ),
                               const Spacer(),
-                              if (gameService.isSolved) ...[
+                              if (gameController.isSolved) ...[
                                 Text('Level complete!', style: Theme.of(context).textTheme.bodyMedium),
                                 const SizedBox(width: 8),
                                 shad.PrimaryButton(
                                   onPressed: () => continueGame(context),
                                   leading: Icon(
-                                    gameService.levelNumber == 30
-                                        ? shad.LucideIcons.check
-                                        : shad.LucideIcons.arrowRight,
+                                    gameController.isLastLevel ? shad.LucideIcons.check : shad.LucideIcons.arrowRight,
                                   ),
                                   child: Text(
-                                    gameService.levelNumber == 30 ? 'Finish' : 'Next level',
+                                    gameController.isLastLevel ? 'Finish' : 'Next level',
                                   ),
                                 ),
                               ],
                             ],
                           ),
-                          if (gameService.stateCount > 2) ...[
+                          if (gameController.stateCount > 2) ...[
                             const SizedBox(height: 8),
                             const Wrap(
                               spacing: 16,
@@ -235,15 +232,15 @@ class _BoardPanel extends StatelessWidget {
                 aspectRatio: 1,
                 child: GridView.builder(
                   physics: const NeverScrollableScrollPhysics(),
-                  itemCount: GameService.boardCellCount,
+                  itemCount: GameConstants.boardCellCount,
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: GameService.boardWidth,
+                    crossAxisCount: GameConstants.boardWidth,
                     crossAxisSpacing: 5,
                     mainAxisSpacing: 5,
                   ),
                   itemBuilder: (context, index) {
-                    final row = index ~/ GameService.boardWidth;
-                    final column = index % GameService.boardWidth;
+                    final row = index ~/ GameConstants.boardWidth;
+                    final column = index % GameConstants.boardWidth;
 
                     return Material(
                       color: colors[cells[index]],
