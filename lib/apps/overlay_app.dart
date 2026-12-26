@@ -4,16 +4,13 @@ import 'package:shadcn_flutter_material/shadcn_flutter_material.dart' show Mater
 
 import '../screens/quest_overlay.dart';
 import '../controllers/overlay_controller.dart';
-import '../services/overlay_quest_service.dart';
 
 class OverlayApp extends StatelessWidget {
 
-  final OverlayQuestService overlayQuestService;
   final OverlayController overlayController;
 
   const OverlayApp({
     super.key,
-    required this.overlayQuestService,
     required this.overlayController,
   });
 
@@ -23,7 +20,6 @@ class OverlayApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: const shad.ThemeData.dark(colorScheme: shad.ColorSchemes.darkNeutral),
       home: QuestOverlay(
-        overlayQuestService: overlayQuestService,
         overlayController: overlayController,
       ),
     );

@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:hotkey_manager/hotkey_manager.dart';
-import 'package:quest_board/models/configuration_model.dart';
 
+import '../models/configuration_model.dart';
 import '../theme/quest_board_palette.dart';
 import 'palette_service.dart';
 import 'window_service.dart';

@@ -1,27 +1,24 @@
-import 'package:quest_board/services/game_service.dart';
-import 'package:quest_board/services/windows_log.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:window_manager/window_manager.dart';
 import 'package:desktop_multi_window/desktop_multi_window.dart';
-import 'package:quest_board/controllers/quest_controller.dart';
-import 'package:quest_board/repositories/hive_quest_repository.dart';
-import 'package:quest_board/services/notification_service.dart';
-import 'package:quest_board/services/overlay_quest_service.dart';
-import 'package:quest_board/services/player_achievements.dart';
-import 'package:quest_board/services/player_service.dart';
-import 'package:quest_board/services/quest_notification_scheduler.dart';
-import 'package:quest_board/services/storage_service.dart';
-import 'package:quest_board/controllers/game_controller.dart';
+import 'package:material_ui/material_ui.dart';
 
+import 'apps/overlay_app.dart';
+import 'apps/home_screen_app.dart';
+import 'controllers/game_controller.dart';
+import 'controllers/overlay_controller.dart';
+import 'controllers/quest_controller.dart';
+import 'repositories/hive_quest_repository.dart';
+import 'services/game_service.dart';
+import 'services/notification_service.dart';
+import 'services/player_achievements.dart';
+import 'services/player_service.dart';
+import 'services/quest_notification_scheduler.dart';
+import 'services/storage_service.dart';
 import 'services/palette_service.dart';
 import 'services/reward_service.dart';
 import 'services/quest_service.dart';
 import 'services/configuration_service.dart';
-import 'controllers/overlay_controller.dart';
 import 'services/window_service.dart';
 import 'services/hotkey_service.dart';
-import 'apps/quest_board_app.dart';
-import 'apps/overlay_app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,7 +26,6 @@ Future<void> main() async {
   final windowController = await WindowController.fromCurrentEngine();
   final isOverlay = windowController.arguments.contains("overlay");
 
-  WindowsLog.initialize(overlay: isOverlay);
   if (isOverlay) {
     await runOverlayWindow();
   } else {
@@ -88,13 +84,13 @@ Future<void> runMainWindow() async {
 
   await WindowService.setupMainWindow();
   await WindowService.initializeMainReceiver(questController);
-  await WindowService.prepareOverlay(configuration.alwaysOnTop);
+  await WindowService.setupOverlay(configuration.alwaysOnTop);
 
   await HotkeyService.initialize(
     hotkeyModifier: configuration.hotkeyModifier,
     hotkeyMainKey: configuration.hotkeyMainKey,
     showOverlay: () async {
-      if (await WindowService.showOverlay(questController)) {
+      if (await WindowService.showOverlay()) {
         playerService.statistics.registerOverlayShown();
         await storageService.saveStatistics(playerService.statistics);
       }
@@ -102,7 +98,7 @@ Future<void> runMainWindow() async {
   );
 
   runApp(
-    QuestBoardApp(
+    HomeScreenApp(
       questController: questController,
       playerService: playerService,
       playerAchievements: playerAchievements,
@@ -112,25 +108,9 @@ Future<void> runMainWindow() async {
 }
 
 Future<void> runOverlayWindow() async {
-  await windowManager.ensureInitialized();
-  await windowManager.setAsFrameless();
-  await windowManager.setResizable(true);
-  await windowManager.setMinimumSize(const Size(255, 223));
-  await windowManager.setSize(const Size(400, 350));
-  await windowManager.setBackgroundColor(Colors.transparent);
-
   final overlayController = OverlayController();
-  final overlayQuestService = OverlayQuestService([]);
-  await WindowService.initializeOverlayReceiver(
-    overlayController,
-    overlayQuestService,
-  );
-  final window = await WindowController.fromCurrentEngine();
-  await WindowService.sendToMain('overlayReady', window.windowId);
+  await overlayController.initialize();
   runApp(
-    OverlayApp(
-      overlayQuestService: overlayQuestService,
-      overlayController: overlayController,
-    ),
+    OverlayApp(overlayController: overlayController,),
   );
 }

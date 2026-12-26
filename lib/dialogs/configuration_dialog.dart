@@ -1,4 +1,5 @@
 import '../controllers/quest_controller.dart';
+import '../services/window_service.dart';
 import '../widgets/quest_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shad;
@@ -8,13 +9,12 @@ import 'package:flutter/services.dart';
 import 'package:hotkey_manager/hotkey_manager.dart';
 import 'package:quest_board/services/hotkey_service.dart';
 
-import '../controllers/overlay_controller.dart';
 import '../services/configuration_service.dart';
 
 void showConfigurationDialog(BuildContext context, {required QuestController questController,}) {
   HotKeyModifier savedModifier = HotkeyService.modifierKey;
   PhysicalKeyboardKey savedKey = HotkeyService.mainKey;
-  bool savedAlwaysOnTop = OverlayController.alwaysOnTop;
+  bool savedAlwaysOnTop = WindowService.overlayAlwaysOnTop;
   bool savedNotifications = questController.notificationsEnabled;
   QuestBoardPalette savedPalette = PaletteService.palette;
   HotKeyModifier selectedModifier = savedModifier;

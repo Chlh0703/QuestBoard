@@ -9,13 +9,13 @@ import '../theme/quest_board_palette.dart';
 import '../screens/home_screen.dart';
 import '../services/player_achievements.dart';
 
-class QuestBoardApp extends StatefulWidget {
+class HomeScreenApp extends StatefulWidget {
   final QuestController questController;
   final PlayerService playerService;
   final PlayerAchievements playerAchievements;
   final GameController gameController;
 
-  const QuestBoardApp({
+  const HomeScreenApp({
     super.key,
     required this.questController,
     required this.playerService,
@@ -24,10 +24,10 @@ class QuestBoardApp extends StatefulWidget {
   });
 
   @override
-  State<QuestBoardApp> createState() => _QuestBoardAppState();
+  State<HomeScreenApp> createState() => _HomeScreenAppState();
 }
 
-class _QuestBoardAppState extends State<QuestBoardApp> {
+class _HomeScreenAppState extends State<HomeScreenApp> {
   @override
   void dispose() {
     widget.questController.dispose();

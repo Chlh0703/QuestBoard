@@ -1,38 +1,25 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
-
 import 'package:material_ui/material_ui.dart';
-import 'package:quest_board/controllers/overlay_controller.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shad;
 import 'package:window_manager/window_manager.dart';
-import '../models/quest_model.dart';
-import '../models/task_model.dart';
-import '../services/overlay_quest_service.dart';
-import '../services/window_service.dart';
+
+import '../controllers/overlay_controller.dart';
 import '../services/palette_service.dart';
 import '../widgets/overlay_quest_list.dart';
 
 
 class QuestOverlay extends StatefulWidget { // Caso de stateful ya que hay dadas guardadas en esta "imagen" por la que esta imagen cambia segun x situacion
 
-  final OverlayQuestService overlayQuestService;
   final OverlayController overlayController;
 
   const QuestOverlay({
     super.key,
-    required this.overlayQuestService,
     required this.overlayController,
   });
 
   @override
   State<QuestOverlay> createState() => _QuestOverlayState();
-// Override de createState().
-// Flutter llama a esta funcion cuando crea el StatefulWidget.
-// Debe devolver una instancia de la clase State asociada,
-// que contendrá los datos mutables y la lógica que puede cambiar
-// durante la vida del widget (timers, animaciones, variables, etc.).
-
 }
 
 class _QuestOverlayState extends State<QuestOverlay> {
@@ -43,15 +30,21 @@ class _QuestOverlayState extends State<QuestOverlay> {
   @override
   void initState() {
     super.initState();
-    if (widget.overlayController.visible) _startHideTimer();
+    var wasVisible = widget.overlayController.visible;
+
+    if (wasVisible) _startHideTimer();
 
     _overlayListener = () {
-      if (widget.overlayController.visible) {
+      final visible = widget.overlayController.visible;
+
+      if (visible == wasVisible) return;
+
+      wasVisible = visible;
+      if (visible) {
         _startHideTimer();
       } else {
-        _hideTimer?.cancel();
+        _cancelHideTimer();
       }
-      setState(() {}); // Reset de estado
     };
 
     widget.overlayController.addListener(_overlayListener);
@@ -69,17 +62,6 @@ class _QuestOverlayState extends State<QuestOverlay> {
     _hideTimer?.cancel();
   }
 
-  Future<void> _toggleTask(QuestModel quest, TaskModel task, bool decrease) async {
-    await WindowService.sendToMain(
-      "toggleTask",
-      {
-        "questId": quest.id,
-        "taskId": task.id,
-        "decrease": decrease,
-      },
-    );
-  }
-
   @override
   void dispose() { // Funcion para detruir la widget al apagar
     _hideTimer?.cancel();
@@ -90,7 +72,7 @@ class _QuestOverlayState extends State<QuestOverlay> {
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: Listenable.merge([widget.overlayQuestService, PaletteService.changes]),
+      animation: Listenable.merge([widget.overlayController, PaletteService.changes]),
       builder: (context, child) {
         final board = Scaffold(
           backgroundColor: Colors.transparent,
@@ -146,9 +128,7 @@ class _QuestOverlayState extends State<QuestOverlay> {
                           ),
                           child: shad.IconButton.ghost(
                             icon: const Icon(shad.LucideIcons.house, size: 20, color: Colors.white70),
-                            onPressed: () {
-                              WindowService.sendToMain("showMainWindow", null);
-                            },
+                            onPressed: widget.overlayController.showMainWindow,
                           ),
                         ),
                       ],
@@ -176,16 +156,16 @@ class _QuestOverlayState extends State<QuestOverlay> {
                         index: _tabIndex,
                         children: [
                           OverlayQuestList(
-                            quests: widget.overlayQuestService.quests.where((x) => x.classification == 1).toList(),
-                            onTaskTap: _toggleTask,
+                            quests: widget.overlayController.questsByClassification(1),
+                            onTaskTap: widget.overlayController.toggleTask,
                           ),
                           OverlayQuestList(
-                            quests: widget.overlayQuestService.quests.where((x) => x.classification == 2).toList(),
-                            onTaskTap: _toggleTask,
+                            quests: widget.overlayController.questsByClassification(2),
+                            onTaskTap: widget.overlayController.toggleTask,
                           ),
                           OverlayQuestList(
-                            quests: widget.overlayQuestService.quests.where((x) => x.classification == 3).toList(),
-                            onTaskTap: _toggleTask,
+                            quests: widget.overlayController.questsByClassification(3),
+                            onTaskTap: widget.overlayController.toggleTask,
                           ),
                         ],
                       ),
@@ -215,7 +195,6 @@ class _OverlayResizeBorder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final windows = defaultTargetPlatform == TargetPlatform.windows;
     const thickness = 3.0;
     const cornerSize = 10.0;
 
@@ -223,12 +202,9 @@ class _OverlayResizeBorder extends StatelessWidget {
       final cursor = switch (edge) {
         ResizeEdge.left || ResizeEdge.right => SystemMouseCursors.resizeLeftRight,
         ResizeEdge.top || ResizeEdge.bottom => SystemMouseCursors.resizeUpDown,
-        ResizeEdge.topLeft || ResizeEdge.bottomRight =>
-          windows ? SystemMouseCursors.resizeUpLeftDownRight : SystemMouseCursors.precise,
-        ResizeEdge.topRight || ResizeEdge.bottomLeft =>
-          windows ? SystemMouseCursors.resizeUpRightDownLeft : SystemMouseCursors.precise,
+        ResizeEdge.topLeft || ResizeEdge.bottomRight => SystemMouseCursors.precise,
+        ResizeEdge.topRight || ResizeEdge.bottomLeft => SystemMouseCursors.precise,
       };
-      final verticalEdge = edge == ResizeEdge.top || edge == ResizeEdge.bottom;
       final isCorner = (left == null || right == null) &&
           (top == null || bottom == null);
       final size = isCorner ? cornerSize : thickness;
@@ -236,16 +212,7 @@ class _OverlayResizeBorder extends StatelessWidget {
         left: left, right: right, top: top, bottom: bottom,
         width: left == null || right == null ? size : null,
         height: top == null || bottom == null ? size : null,
-        child: MouseRegion(
-          cursor: cursor,
-          child: windows
-              ? GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onPanStart: (_) => windowManager.startResizing(edge),
-                  onDoubleTap: verticalEdge ? () => windowManager.maximize(vertically: true) : null,
-                )
-              : null,
-        ),
+        child: MouseRegion(cursor: cursor,),
       );
     }
 

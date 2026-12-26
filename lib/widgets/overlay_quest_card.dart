@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:shadcn_flutter/shadcn_flutter.dart' as shad;
 
 import '../models/quest_model.dart';
 import '../models/task_model.dart';
