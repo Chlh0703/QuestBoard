@@ -78,7 +78,7 @@ class HomeScreen extends StatelessWidget {
                             ).call,
                             child: shad.IconButton.primary(
                               density: shad.ButtonDensity.icon,
-                              icon: const Icon(
+                              icon: Icon(
                                 shad.LucideIcons.puzzle,
                                 color: Colors.grey,
                                 size: 34,
@@ -105,9 +105,11 @@ class HomeScreen extends StatelessWidget {
                             ).call,
                             child: shad.IconButton.primary(
                               density: shad.ButtonDensity.icon,
-                              icon: const Icon(
+                              icon: Icon(
                                 shad.LucideIcons.chartColumn,
-                                color: Colors.black,
+                                color: BoardAppearance.maybeOf(context)?.brightness == Brightness.dark
+                                    ? Colors.black
+                                    : Colors.white,
                                 size: 34,
                               ),
                               onPressed: () {
