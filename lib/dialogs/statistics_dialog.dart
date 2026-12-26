@@ -2,11 +2,11 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shad;
 
-import '../services/player_service.dart';
+import '../controllers/player_controller.dart';
 
 void showStatisticsDialog(
     BuildContext context, {
-      required PlayerService playerService,
+      required PlayerController playerController,
     }) {
   const List<String> questTypeNames = [
     'Principal',
@@ -35,9 +35,9 @@ void showStatisticsDialog(
   showDialog<void>(
     context: context,
     builder: (dialogContext) => AnimatedBuilder(
-      animation: playerService,
+      animation: playerController.playerListenable,
       builder: (context, child) {
-        final statistics = playerService.statistics;
+        final statistics = playerController.statistics;
         final values = statistics.completedQuestsByType;
 
         final total = statistics.totalQuestsCompleted;

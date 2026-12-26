@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shad;
 
+import '../controllers/player_controller.dart';
 import '../models/achievement_model.dart';
-import '../services/player_achievements.dart';
 
 void showAchievementsDialog(
     BuildContext context, {
-      required PlayerAchievements playerAchievements,
+      required PlayerController playerController,
     }) {
   showDialog(
     context: context,
@@ -14,9 +14,9 @@ void showAchievementsDialog(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
         child: AnimatedBuilder(
-          animation: playerAchievements,
+          animation: playerController.achievementsListenable,
           builder: (context, child) {
-            final achievements = playerAchievements.achievements;
+            final achievements = playerController.achievements;
 
             return shad.AlertDialog(
               title: const Row(
@@ -39,8 +39,8 @@ void showAchievementsDialog(
                         const Text('Unlocked achievements'),
 
                         Text(
-                          '${playerAchievements.unlockedCount}'
-                          ' / ${playerAchievements.totalAchievements}',
+                          '${playerController.unlockedCount}'
+                          ' / ${playerController.totalAchievements}',
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                           ),
@@ -56,7 +56,7 @@ void showAchievementsDialog(
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(5),
                         child: shad.Progress(
-                          progress: playerAchievements.completionPercentage,
+                          progress: playerController.completionPercentage,
                         ),
                       ),
                     ),

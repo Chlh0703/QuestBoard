@@ -1,5 +1,6 @@
 import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quest_board/controllers/player_controller.dart';
 
 import 'apps/overlay_app.dart';
 import 'apps/home_screen_app.dart';
@@ -48,6 +49,7 @@ Future<void> runMainWindow() async {
     storageService,
     playerService.statistics,
     gameService,
+    playerService.saveStatistics,
   );
   await gameController.initialize();
   // Just wanted to play xD
@@ -60,6 +62,8 @@ Future<void> runMainWindow() async {
   final playerAchievements = PlayerAchievements(statistics: playerService.statistics,);
   await playerAchievements.initialize();
 
+  final playerController = PlayerController(playerService , playerAchievements);
+
   final notificationService = NotificationService();
   await notificationService.initialize();
 
@@ -70,7 +74,7 @@ Future<void> runMainWindow() async {
     overlayNotifier: WindowService(),
     questRepository: HiveQuestRepository(storageService),
   );
-  await questService.initialize(playerService.statistics.questsCreated > 0);
+  await questService.initialize(playerController.statistics.questsCreated > 0);
 
   final questController = QuestController(
     questService,
@@ -91,8 +95,7 @@ Future<void> runMainWindow() async {
     hotkeyMainKey: configuration.hotkeyMainKey,
     showOverlay: () async {
       if (await WindowService.showOverlay()) {
-        playerService.statistics.registerOverlayShown();
-        await storageService.saveStatistics(playerService.statistics);
+        await playerController.registerOverlayShown();
       }
     },
   );
@@ -100,8 +103,7 @@ Future<void> runMainWindow() async {
   runApp(
     HomeScreenApp(
       questController: questController,
-      playerService: playerService,
-      playerAchievements: playerAchievements,
+      playerController: playerController,
       gameController: gameController,
     ),
   );

@@ -30,6 +30,7 @@ class PlayerService extends ChangeNotifier {
 
   Future<void> saveStatistics() async {
     await _storage.saveStatistics(statistics);
+    notifyListeners();
   }
 
   Future<void> saveAndSync() async {
@@ -45,7 +46,6 @@ class PlayerService extends ChangeNotifier {
     statistics.registerExperienceChange(gained);
     statistics.registerHealthRecovered(player.currentHealth - previousHealth);
     await saveAndSync();
-    notifyListeners();
   }
 
   Future<bool> takeDamage(int amount) async {
@@ -62,7 +62,6 @@ class PlayerService extends ChangeNotifier {
       statistics.registerHealthRecovered(player.currentHealth - previousHealth);
     }
     await saveAndSync();
-    notifyListeners();
     return defeated;
   }
 

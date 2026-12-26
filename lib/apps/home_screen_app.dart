@@ -1,25 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_flutter_material/shadcn_flutter_material.dart' show MaterialShadcnApp;
 import 'package:quest_board/controllers/quest_controller.dart';
-import 'package:quest_board/services/player_service.dart';
 import 'package:quest_board/controllers/game_controller.dart';
 
+import '../controllers/player_controller.dart';
 import '../services/palette_service.dart';
 import '../theme/quest_board_palette.dart';
 import '../screens/home_screen.dart';
-import '../services/player_achievements.dart';
 
 class HomeScreenApp extends StatefulWidget {
   final QuestController questController;
-  final PlayerService playerService;
-  final PlayerAchievements playerAchievements;
+  final PlayerController playerController;
   final GameController gameController;
 
   const HomeScreenApp({
     super.key,
     required this.questController,
-    required this.playerService,
-    required this.playerAchievements,
+    required this.playerController,
     required this.gameController,
   });
 
@@ -47,8 +44,7 @@ class _HomeScreenAppState extends State<HomeScreenApp> {
             debugShowCheckedModeBanner: false,
             home: HomeScreen(
               questController: widget.questController,
-              playerService: widget.playerService,
-              playerAchievements: widget.playerAchievements,
+              playerController: widget.playerController,
               gameController: widget.gameController,
             ),
           ),

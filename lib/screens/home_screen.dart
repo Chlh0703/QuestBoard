@@ -1,13 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shad;
-import '../theme/quest_board_palette.dart';
-import 'package:quest_board/services/player_service.dart';
 
+import '../controllers/player_controller.dart';
+import '../theme/quest_board_palette.dart';
 import '../controllers/quest_controller.dart';
 import '../controllers/game_controller.dart';
 import '../dialogs/achievements_dialog.dart';
 import '../dialogs/configuration_dialog.dart';
-import '../services/player_achievements.dart';
 import '../widgets/player_stats.dart';
 import '../widgets/quest_list.dart';
 import '../dialogs/statistics_dialog.dart';
@@ -18,15 +17,13 @@ import '../dialogs/game_menu_dialog.dart';
 
 class HomeScreen extends StatelessWidget {
   final QuestController questController;
-  final PlayerService playerService;
-  final PlayerAchievements playerAchievements;
+  final PlayerController playerController;
   final GameController gameController;
 
   const HomeScreen({
     super.key,
     required this.questController,
-    required this.playerService,
-    required this.playerAchievements,
+    required this.playerController,
     required this.gameController,
   });
 
@@ -59,8 +56,13 @@ class HomeScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     Expanded(
-                      child: PlayerStats(
-                        player: playerService.player,
+                      child: AnimatedBuilder(
+                        animation: playerController.playerListenable,
+                        builder: (context, child) {
+                          return PlayerStats(
+                            player: playerController.player,
+                          );
+                        },
                       ),
                     ),
 
@@ -109,7 +111,7 @@ class HomeScreen extends StatelessWidget {
                                 size: 34,
                               ),
                               onPressed: () {
-                                showStatisticsDialog(context, playerService: playerService,);
+                                showStatisticsDialog(context, playerController: playerController,);
                               },
                             ),
                           ),
@@ -128,7 +130,7 @@ class HomeScreen extends StatelessWidget {
                                 size: 34,
                               ),
                               onPressed: () {
-                                showAchievementsDialog(context, playerAchievements: playerAchievements,);
+                                showAchievementsDialog(context, playerController: playerController,);
                               },
                             ),
                           ),

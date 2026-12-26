@@ -11,13 +11,14 @@ class GameController extends ChangeNotifier {
   final GameService _gameService;
 
   late GameModel _game;
-
   late List<int> _target;
   late int _generationClicks;
 
+  final Future<void> Function() _saveStatistics;
+
   bool _initialized = false;
 
-  GameController(this._storage, this._statistics, this._gameService);
+  GameController(this._storage, this._statistics, this._gameService, this._saveStatistics);
 
   int get levelNumber => _game.levelNumber;
   int get seriesNumber => _gameService.seriesNumber(levelNumber);
@@ -43,7 +44,7 @@ class GameController extends ChangeNotifier {
     }
     if (_statistics.energySpent != _game.energyUsed) {
       _statistics.updateEnergySpent(_game.energyUsed);
-      await _storage.saveStatistics(_statistics);
+      await _saveStatistics();
     }
     _generateTarget();
     _initialized = true;
@@ -77,7 +78,7 @@ class GameController extends ChangeNotifier {
     if (isSolved) _statistics.registerLevelSolved();
     notifyListeners();
     await _storage.saveGame(_game);
-    await _storage.saveStatistics(_statistics);
+    await _saveStatistics();
   }
 
   Future<void> addEnergy(int amount) async {
