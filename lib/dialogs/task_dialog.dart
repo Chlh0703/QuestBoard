@@ -216,13 +216,14 @@ void showTaskDialog(
               int? currentCount =
               int.tryParse(currentCountController.text.trim()) ?? 0;
 
-              final int? targetCount =
+              int? targetCount =
               int.tryParse(targetCountController.text.trim());
 
               // Si ambos campos están vacíos, no hay contador.
               if ((currentCountController.text.trim().isEmpty &&
-                  targetCountController.text.trim().isEmpty) || targetCountController.text.trim() == 1) {
+                  targetCountController.text.trim().isEmpty) || targetCount == 1) {
                 currentCount = null;
+                targetCount = null;
               } else {
                 if (targetCount == null) {
                   _showTaskError(dialogContext, 'Enter a valid Target Count.');
