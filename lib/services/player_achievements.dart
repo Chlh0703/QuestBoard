@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../models/achievement_model.dart';
 import '../models/player_statistics.dart';
-import 'storage_service.dart';
+import '../repositories/player_repository.dart';
 
 class PlayerAchievements extends ChangeNotifier {
   // Estadísticas utilizadas para comprobar los achievements.
@@ -11,10 +11,11 @@ class PlayerAchievements extends ChangeNotifier {
   // Lista de todos los achievements registrados.
   final List<AchievementModel> _achievements = [];
 
-  final StorageService _storageService = StorageService();
+  final PlayerRepository _playerRepository;
 
   // Constructor.
   PlayerAchievements({
+    required this._playerRepository,
     required this.statistics,
   }) {
     _registerAchievements();
@@ -90,7 +91,7 @@ class PlayerAchievements extends ChangeNotifier {
     // Recupera los estados guardados de los logros.
     for (final achievement in _achievements) {
       final savedState =
-      _storageService.loadAchievementState(achievement.id);
+      _playerRepository.loadAchievementState(achievement.id);
 
       if (savedState == null) continue;
 
@@ -125,7 +126,7 @@ class PlayerAchievements extends ChangeNotifier {
         achievement.unlock();
 
         // Guardamos el estado en Hive.
-        await _storageService.saveAchievementState(
+        await _playerRepository.saveAchievementState(
           achievement.id,
           unlocked: achievement.unlocked,
           unlockedAt: achievement.unlockedAt,

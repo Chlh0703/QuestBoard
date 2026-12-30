@@ -3,10 +3,10 @@ import 'package:flutter/foundation.dart';
 import '../models/game_model.dart';
 import '../models/player_statistics.dart';
 import '../services/game_service.dart';
-import '../services/storage_service.dart';
+import '../repositories/game_repository.dart';
 
 class GameController extends ChangeNotifier {
-  final StorageService _storage;
+  final GameRepository _gameRepository;
   final PlayerStatistics _statistics;
   final GameService _gameService;
 
@@ -18,7 +18,7 @@ class GameController extends ChangeNotifier {
 
   bool _initialized = false;
 
-  GameController(this._storage, this._statistics, this._gameService, this._saveStatistics);
+  GameController(this._gameRepository, this._statistics, this._gameService, this._saveStatistics);
 
   int get levelNumber => _game.levelNumber;
   int get seriesNumber => _gameService.seriesNumber(levelNumber);
@@ -35,10 +35,10 @@ class GameController extends ChangeNotifier {
   bool get isSolved => _gameService.matches(_game.board, _target);
 
   Future<void> initialize() async {
-    final savedGame = await _storage.loadGame();
+    final savedGame = await _gameRepository.loadGame();
     if (savedGame == null) {
       _game = GameModel(brush: _gameService.createRandomBrush());
-      await _storage.saveGame(_game);
+      await _gameRepository.saveGame(_game);
     } else {
       _game = savedGame;
     }
@@ -77,7 +77,7 @@ class GameController extends ChangeNotifier {
     _statistics.updateEnergySpent(_game.energyUsed);
     if (isSolved) _statistics.registerLevelSolved();
     notifyListeners();
-    await _storage.saveGame(_game);
+    await _gameRepository.saveGame(_game);
     await _saveStatistics();
   }
 
@@ -85,14 +85,14 @@ class GameController extends ChangeNotifier {
     _ensureInitialized();
     _game.addEnergy(amount);
     notifyListeners();
-    await _storage.saveGame(_game);
+    await _gameRepository.saveGame(_game);
   }
 
   Future<void> restartLevel() async {
     _ensureInitialized();
     _game.resetBoard();
     notifyListeners();
-    await _storage.saveGame(_game);
+    await _gameRepository.saveGame(_game);
   }
 
   Future<void> _startLevel(int newLevel) async {
@@ -100,7 +100,7 @@ class GameController extends ChangeNotifier {
 
     _generateTarget();
     notifyListeners();
-    await _storage.saveGame(_game);
+    await _gameRepository.saveGame(_game);
   }
 
   Future<void> resetProgress() async {

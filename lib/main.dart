@@ -1,6 +1,8 @@
 import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quest_board/controllers/player_controller.dart';
+import 'package:quest_board/repositories/hive_game_repository.dart';
+import 'package:quest_board/repositories/hive_player_repository.dart';
 
 import 'apps/overlay_app.dart';
 import 'apps/home_screen_app.dart';
@@ -37,16 +39,17 @@ Future<void> main() async {
 Future<void> runMainWindow() async {
   final storageService = StorageService();
   await storageService.initialize();
+  final playerRepository = HivePlayerRepository(storageService);
   // For some test reasons...
   // await storageService.clearDatabase();
 
-  final playerService = PlayerService();
+  final playerService = PlayerService(playerRepository: playerRepository);
   await playerService.initialize();
 
   final gameService = GameService();
 
   final gameController = GameController(
-    storageService,
+    HiveGameRepository(storageService),
     playerService.statistics,
     gameService,
     playerService.saveStatistics,
@@ -59,7 +62,10 @@ Future<void> runMainWindow() async {
 
   PaletteService.initialize(configuration.paletteId);
 
-  final playerAchievements = PlayerAchievements(statistics: playerService.statistics,);
+  final playerAchievements = PlayerAchievements(
+    playerRepository: playerRepository,
+    statistics: playerService.statistics
+  );
   await playerAchievements.initialize();
 
   final playerController = PlayerController(playerService , playerAchievements);
