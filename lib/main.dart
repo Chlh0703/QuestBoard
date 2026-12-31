@@ -12,8 +12,9 @@ import 'controllers/quest_controller.dart';
 import 'repositories/hive_quest_repository.dart';
 import 'services/game_service.dart';
 import 'services/notification_service.dart';
-import 'services/player_achievements.dart';
+import 'services/achievements_service.dart';
 import 'services/player_service.dart';
+import 'services/statistics_service.dart';
 import 'services/quest_notification_scheduler.dart';
 import 'services/storage_service.dart';
 import 'services/palette_service.dart';
@@ -43,16 +44,21 @@ Future<void> runMainWindow() async {
   // For some test reasons...
   // await storageService.clearDatabase();
 
-  final playerService = PlayerService(playerRepository: playerRepository);
+  final statisticsService = StatisticsService(playerRepository: playerRepository);
+  await statisticsService.initialize();
+
+  final playerService = PlayerService(
+    playerRepository: playerRepository,
+    statisticsService: statisticsService,
+  );
   await playerService.initialize();
 
   final gameService = GameService();
 
   final gameController = GameController(
     HiveGameRepository(storageService),
-    playerService.statistics,
+    statisticsService,
     gameService,
-    playerService.saveStatistics,
   );
   await gameController.initialize();
   // Just wanted to play xD
@@ -62,13 +68,17 @@ Future<void> runMainWindow() async {
 
   PaletteService.initialize(configuration.paletteId);
 
-  final playerAchievements = PlayerAchievements(
+  final achievementsService = AchievementsService(
     playerRepository: playerRepository,
-    statistics: playerService.statistics
+    statisticsService: statisticsService,
   );
-  await playerAchievements.initialize();
+  await achievementsService.initialize();
 
-  final playerController = PlayerController(playerService , playerAchievements);
+  final playerController = PlayerController(
+    playerService,
+    statisticsService,
+    achievementsService,
+  );
 
   final notificationService = NotificationService();
   await notificationService.initialize();
@@ -80,14 +90,15 @@ Future<void> runMainWindow() async {
     overlayNotifier: WindowService(),
     questRepository: HiveQuestRepository(storageService),
   );
-  await questService.initialize(playerController.statistics.questsCreated > 0);
+  await questService.initialize(statisticsService.questsCreated > 0);
 
   final questController = QuestController(
     questService,
     rewardService: rewardService,
     playerService: playerService,
+    statisticsService: statisticsService,
     resetGameProgress: gameController.resetProgress,
-    playerAchievements: playerAchievements,
+    achievementsService: achievementsService,
     notificationScheduler: notificationScheduler,
   );
   await questController.initialize(notificationsEnabled: configuration.notificationsEnabled,);

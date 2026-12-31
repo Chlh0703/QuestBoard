@@ -1,22 +1,20 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/achievement_model.dart';
-import '../models/player_statistics.dart';
+import 'statistics_service.dart';
 import '../repositories/player_repository.dart';
 
-class PlayerAchievements extends ChangeNotifier {
+class AchievementsService extends ChangeNotifier {
   // Estadísticas utilizadas para comprobar los achievements.
-  final PlayerStatistics statistics;
-
+  final StatisticsService _statisticsService;
+  final PlayerRepository _playerRepository;
   // Lista de todos los achievements registrados.
   final List<AchievementModel> _achievements = [];
 
-  final PlayerRepository _playerRepository;
-
   // Constructor.
-  PlayerAchievements({
+  AchievementsService({
     required this._playerRepository,
-    required this.statistics,
+    required this._statisticsService,
   }) {
     _registerAchievements();
   }
@@ -62,7 +60,7 @@ class PlayerAchievements extends ChangeNotifier {
         title: 'First Steps',
         description: 'Complete your first quest.',
         target: 1,
-        progressGetter: (statistics) => statistics.totalQuestsCompleted,
+        progressGetter: () => _statisticsService.totalQuestsCompleted,
       ),
 
       AchievementModel(
@@ -70,7 +68,7 @@ class PlayerAchievements extends ChangeNotifier {
         title: 'Quest Collector',
         description: 'Complete 10 quests.',
         target: 10,
-        progressGetter: (statistics) => statistics.totalQuestsCompleted,
+        progressGetter: () => _statisticsService.totalQuestsCompleted,
       ),
 
       AchievementModel(
@@ -78,7 +76,7 @@ class PlayerAchievements extends ChangeNotifier {
         title: 'Quest Master',
         description: 'Complete 50 quests.',
         target: 50,
-        progressGetter: (statistics) => statistics.totalQuestsCompleted,
+        progressGetter: () => _statisticsService.totalQuestsCompleted,
       ),
     ]);
   }
@@ -122,7 +120,7 @@ class PlayerAchievements extends ChangeNotifier {
       if (achievement.unlocked) continue;
 
       // Si cumple las condiciones, lo desbloqueamos.
-      if (achievement.canUnlock(statistics)) {
+      if (achievement.canUnlock()) {
         achievement.unlock();
 
         // Guardamos el estado en Hive.

@@ -1,24 +1,22 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/game_model.dart';
-import '../models/player_statistics.dart';
 import '../services/game_service.dart';
+import '../services/statistics_service.dart';
 import '../repositories/game_repository.dart';
 
 class GameController extends ChangeNotifier {
   final GameRepository _gameRepository;
-  final PlayerStatistics _statistics;
+  final StatisticsService _statisticsService;
   final GameService _gameService;
 
   late GameModel _game;
   late List<int> _target;
   late int _generationClicks;
 
-  final Future<void> Function() _saveStatistics;
-
   bool _initialized = false;
 
-  GameController(this._gameRepository, this._statistics, this._gameService, this._saveStatistics);
+  GameController(this._gameRepository, this._statisticsService, this._gameService);
 
   int get levelNumber => _game.levelNumber;
   int get seriesNumber => _gameService.seriesNumber(levelNumber);
@@ -42,9 +40,9 @@ class GameController extends ChangeNotifier {
     } else {
       _game = savedGame;
     }
-    if (_statistics.energySpent != _game.energyUsed) {
-      _statistics.updateEnergySpent(_game.energyUsed);
-      await _saveStatistics();
+    if (_statisticsService.energySpent != _game.energyUsed) {
+      _statisticsService.updateEnergySpent(_game.energyUsed);
+      await _statisticsService.saveStatistics();
     }
     _generateTarget();
     _initialized = true;
@@ -74,11 +72,11 @@ class GameController extends ChangeNotifier {
       stateCount,
     );
     _game.applyMove(newBoard);
-    _statistics.updateEnergySpent(_game.energyUsed);
-    if (isSolved) _statistics.registerLevelSolved();
+    _statisticsService.updateEnergySpent(_game.energyUsed);
+    if (isSolved) _statisticsService.registerLevelSolved();
     notifyListeners();
     await _gameRepository.saveGame(_game);
-    await _saveStatistics();
+    await _statisticsService.saveStatistics();
   }
 
   Future<void> addEnergy(int amount) async {

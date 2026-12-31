@@ -1,12 +1,10 @@
-import 'package:quest_board/models/player_statistics.dart';
-
 class AchievementModel {
   final String id;
   final String title;
   final String description;
   final int target;
 
-  final int Function(PlayerStatistics statistics) progressGetter;
+  final int Function() progressGetter;
 
   bool unlocked;
   DateTime? unlockedAt;
@@ -21,28 +19,28 @@ class AchievementModel {
     this.unlockedAt,
   });
 
-  int getProgress(PlayerStatistics statistics) {
-    final progress = progressGetter(statistics);
+  int getProgress() {
+    final progress = progressGetter();
 
     return progress < 0 ? 0 : progress;
   }
 
-  int getDisplayedProgress(PlayerStatistics statistics) {
-    final progress = getProgress(statistics);
+  int getDisplayedProgress() {
+    final progress = getProgress();
 
     return progress > target ? target : progress;
   }
 
-  double getProgressPercentage(PlayerStatistics statistics) {
+  double getProgressPercentage() {
     if (target <= 0) return 1.0;
 
-    return (getProgress(statistics) / target).clamp(0.0, 1.0);
+    return (getProgress() / target).clamp(0.0, 1.0);
   }
 
-  bool canUnlock(PlayerStatistics statistics) {
+  bool canUnlock() {
     if (unlocked) return false;
 
-    return getProgress(statistics) >= target;
+    return getProgress() >= target;
   }
 
   void unlock() {

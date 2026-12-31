@@ -35,7 +35,7 @@ void showStatisticsDialog(
   showDialog<void>(
     context: context,
     builder: (dialogContext) => AnimatedBuilder(
-      animation: playerController.playerListenable,
+      animation: playerController.statisticsListenable,
       builder: (context, child) {
         final statistics = playerController.statistics;
         final values = statistics.completedQuestsByType;

@@ -57,63 +57,6 @@ class PlayerStatistics {
   }): createdQuestsByType = createdQuestsByType ?? [0, 0, 0],
       completedQuestsByType = completedQuestsByType ?? [0, 0, 0];
 
-  int get totalQuestsCompleted =>
-      completedQuestsByType.fold<int>(0, (total, count) => total + count);
-
+  int get totalQuestsCompleted => completedQuestsByType.fold<int>(0, (total, count) => total + count);
   int get totalTasksCompleted => tasksCompletedMain + tasksCompletedOverlay;
-
-  void registerQuestCreated(int classification) {
-    if (classification < 1 || classification > 3) return;
-    questsCreated++;
-    createdQuestsByType[classification - 1]++;
-  }
-
-  void registerQuestCompleted(int classification, bool positive) {
-    if (classification < 1 || classification > 3) return;
-
-    final index = classification - 1;
-
-    if (positive) {
-      completedQuestsByType[index]++;
-    } else if (completedQuestsByType[index] > 0) {
-      completedQuestsByType[index]--;
-    }
-  }
-
-  void registerTasksCompleted({int amount = 1, bool fromOverlay = false,}) {
-    if (amount <= 0) return;
-    if (fromOverlay) {
-      tasksCompletedOverlay += amount;
-    } else {
-      tasksCompletedMain += amount;
-    }
-  }
-
-  void registerExperienceChange(int amount) {
-    if (amount >= 0) {
-      totalExperienceEarned += amount;
-    } else {
-      experienceLost -= amount;
-    }
-  }
-
-  void registerHealthLost(int amount) {
-    if (amount > 0) healthLost += amount;
-  }
-
-  void registerHealthRecovered(int amount) {
-    if (amount > 0) healthRecovered += amount;
-  }
-
-  void registerOverlayShown() {
-    overlayShows++;
-  }
-
-  void registerLevelSolved() {
-    levelsSolved++;
-  }
-
-  void updateEnergySpent(int totalEnergyUsed) {
-    if (totalEnergyUsed >= 0) energySpent = totalEnergyUsed;
-  }
 }

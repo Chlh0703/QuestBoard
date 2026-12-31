@@ -4,11 +4,12 @@ import 'dart:async';
 
 import '../models/quest_model.dart';
 import '../models/task_model.dart';
-import '../services/player_achievements.dart';
+import '../services/achievements_service.dart';
 import '../services/quest_notification_scheduler.dart';
 import '../services/quest_service.dart';
 import '../services/reward_service.dart';
 import '../services/player_service.dart';
+import '../services/statistics_service.dart';
 import '../services/repeated_quest_service.dart';
 
 
@@ -19,15 +20,17 @@ class QuestController {
   final QuestService _questService;
   final RewardService _rewardService;
   final PlayerService _playerService;
+  final StatisticsService _statisticsService;
   final Future<void> Function() _resetGameProgress;
-  final PlayerAchievements _playerAchievements;
+  final AchievementsService _achievementsService;
   final QuestNotificationScheduler _notificationScheduler;
 
   QuestController(this._questService, {
         required this._rewardService,
         required this._playerService,
+        required this._statisticsService,
         required this._resetGameProgress,
-        required this._playerAchievements,
+        required this._achievementsService,
         required this._notificationScheduler,
       });
 
@@ -60,8 +63,8 @@ class QuestController {
 
   Future<void> addQuest(QuestModel quest) async {
     _questService.addQuest(quest);
-    _playerService.statistics.registerQuestCreated(quest.classification);
-    await _playerService.saveStatistics();
+    _statisticsService.registerQuestCreated(quest.classification);
+    await _statisticsService.saveStatistics();
     await _finalizeQuestUpdate(quest);
   }
 
@@ -166,7 +169,7 @@ class QuestController {
     if (result == null) return;
 
     if (result.taskCompleted) {
-      _playerService.statistics.registerTasksCompleted(
+      _statisticsService.registerTasksCompleted(
         fromOverlay: fromOverlay,
       );
     }
@@ -174,13 +177,13 @@ class QuestController {
     if (result.questChanged) {
       await _handleQuestCompletion(quest);
     } else if (result.taskCompleted) {
-      await _playerService.saveStatistics();
+      await _statisticsService.saveStatistics();
     }
     await _finalizeQuestUpdate(quest);
   }
 
   Future<void> _handleQuestCompletion(QuestModel quest, {int? previousReward,  int? previousClassification,}) async {
-    _playerService.statistics.registerQuestCompleted(
+    _statisticsService.registerQuestCompleted(
       quest.completed
           ? quest.classification
           : previousClassification ?? quest.classification,
@@ -210,7 +213,7 @@ class QuestController {
       );
     }
 
-    await _playerAchievements.checkAchievements();
+    await _achievementsService.checkAchievements();
   }
 
   Future<void> setNotificationsEnabled(bool enabled) async {
